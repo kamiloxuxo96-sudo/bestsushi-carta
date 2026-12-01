@@ -35,8 +35,40 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top h1{margin:0;font-size:17px;font-weight:900;letter-spacing:.12em;flex:1}
 .top h1 small{display:block;font-size:11.5px;font-weight:600;letter-spacing:0;opacity:.8}
 .top a,.top .lnk{color:#fff;font-size:12.5px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.16);border:0;border-radius:999px;padding:8px 12px;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px}
-.tabs button{border:0;background:transparent;color:rgba(255,255,255,.75);font-weight:800;font-size:14px;padding:12px 6px 13px;border-bottom:3px solid transparent}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:12px}
+.tabs button{border:0;background:transparent;color:rgba(255,255,255,.75);font-weight:800;font-size:13.5px;padding:12px 2px 13px;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button i{font-style:normal;display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#fff;color:var(--blue);font-size:11px;margin-left:4px;vertical-align:1px}
+.tabs button i:empty{display:none}
+/* pedidos */
+.pd-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pd-top button{border:1.5px solid var(--line);background:#fff;border-radius:12px;width:44px;height:44px;font-size:18px;font-weight:800;color:var(--blue-ink)}
+.pd-top button[disabled]{opacity:.35}
+.pd-day{flex:1;text-align:center;font-weight:800;font-size:15px}
+.pd-day small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.pd-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pd-sum div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.pd-sum b{display:block;font-size:19px;font-weight:900}
+.pd-sum span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.ord{background:#fff;border:1px solid var(--line);border-left:6px solid var(--c,#E8590C);border-radius:16px;margin-bottom:10px;padding:12px 14px}
+.ord.done{opacity:.6}
+.ord-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ord-h b{font-size:20px;font-weight:900}
+.ord-h .who{font-weight:800}
+.ord-h time{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted)}
+.ord .st{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:999px;background:var(--c,#E8590C);color:#fff}
+.ord .where{font-size:13px;color:var(--muted);font-weight:600;margin-top:4px}
+.ord ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:14px}
+.ord li{display:flex;gap:8px}.ord li .q{font-weight:900;min-width:28px}.ord li small{display:block;color:var(--muted);font-size:12.5px}
+.ord li .p{margin-left:auto;font-weight:700;white-space:nowrap}
+.ord .note{margin-top:8px;background:#FFF9DB;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:600}
+.ord-f{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ord-f .tot{font-size:17px;font-weight:900}
+.ord-f .pay{font-size:12.5px;color:var(--muted);font-weight:700}
+.ord-f .go{margin-left:auto;border:0;border-radius:12px;padding:11px 14px;font-weight:800;color:#fff;background:var(--n,#1B5FD4)}
+.ord-f .back{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:12.5px;padding:8px 4px}
+.ord.new{animation:flashN 1.2s ease 2}
+@keyframes flashN{50%{box-shadow:0 0 0 4px rgba(232,89,12,.35)}}
+.pd-help{font-size:12.5px;color:var(--muted);margin:4px 2px 12px}
 .tabs button[aria-current="true"]{color:#fff;border-bottom-color:#fff}
 
 /* estado de guardado */
@@ -181,6 +213,7 @@ main{padding:14px 0 120px}
         <button type="button" data-tab="prod" aria-current="true">Productos</button>
         <button type="button" data-tab="hoy" aria-current="false">Hoy</button>
         <button type="button" data-tab="nuevo" aria-current="false">+ Nuevo</button>
+        <button type="button" data-tab="ped" aria-current="false">Pedidos<i id="pBadge"></i></button>
       </nav>
     </div>
   </header>
@@ -193,6 +226,12 @@ main{padding:14px 0 120px}
     </section>
 
     <!-- hoy -->
+    <section id="tab-ped" hidden>
+      <div class="pd-top"><button type="button" class="press" id="pPrev" aria-label="Día anterior">‹</button><div class="pd-day" id="pDay"></div><button type="button" class="press" id="pNext" aria-label="Día siguiente">›</button></div>
+      <div class="pd-sum"><div><b id="pN">0</b><span>pedidos</span></div><div><b id="pT">$0</b><span>vendido</span></div><div><b id="pP">0</b><span>en curso</span></div></div>
+      <p class="pd-help">Estos son los pedidos tal como se armaron en la carta, con sus precios reales. Si el WhatsApp dice otra cosa, vale lo de aquí. Se actualiza solo.</p>
+      <div id="pList"><div class="loading"><div><div class="spin"></div>Cargando pedidos…</div></div></div>
+    </section>
     <section id="tab-hoy" hidden>
       <div class="panel">
         <h2>¿Cómo estamos hoy?</h2>
@@ -320,13 +359,13 @@ async function run(label, fn){ say(label + '…'); try { const r = await fn(); s
 /* ---------- acceso ---------- */
 async function enter(){
   $('#login').hidden = true; $('#app').hidden = false;
-  try { await load(); render(); fillHoy(); fillCats(); }
+  try { await load(); render(); fillHoy(); fillCats(); startOrders(); }
   catch(e){ if (/clave/i.test(e.message)) { logout(e.message); } else $('#list').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 function logout(msg){ clave = ''; try { localStorage.removeItem(KEYC); } catch(e) {} $('#app').hidden = true; $('#login').hidden = false; $('#loginMsg').textContent = msg || ''; $('#pin').value = ''; }
 $('#loginForm').onsubmit = async e => {
   e.preventDefault(); clave = $('#pin').value.trim(); $('#loginBtn').disabled = true; $('#loginMsg').textContent = '';
-  try { await load(); try { localStorage.setItem(KEYC, clave); } catch(x) {} $('#login').hidden = true; $('#app').hidden = false; render(); fillHoy(); fillCats(); }
+  try { await load(); try { localStorage.setItem(KEYC, clave); } catch(x) {} $('#login').hidden = true; $('#app').hidden = false; render(); fillHoy(); fillCats(); startOrders(); }
   catch(err){ $('#loginMsg').textContent = /clave/i.test(err.message) ? 'Clave incorrecta' : err.message; }
   $('#loginBtn').disabled = false;
 };
@@ -336,7 +375,8 @@ if (clave) enter(); else $('#login').hidden = false;
 /* ---------- pestañas ---------- */
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-current', x === b));
-  ['prod','hoy','nuevo'].forEach(t => $('#tab-' + t).hidden = t !== b.dataset.tab); scrollTo({top:0});
+  ['prod','hoy','nuevo','ped'].forEach(t => $('#tab-' + t).hidden = t !== b.dataset.tab); scrollTo({top:0});
+  if (b.dataset.tab === 'ped') loadOrders();
 });
 
 /* ---------- productos ---------- */
@@ -513,6 +553,56 @@ $('#newForm').onsubmit = async e => {
   } catch(x) {}
   $('#nSave').disabled = false;
 };
+
+/* ---------- pedidos ---------- */
+const z2 = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}${z2(d.getMonth()+1)}${z2(d.getDate())}`;
+let pDate = new Date(), orders = [], seen = null, pTimer = null;
+const STATES = {nuevo:['Nuevo','#E8590C','Empezar','preparando'], preparando:['Preparando','#1B5FD4','Marcar listo','listo'], listo:['Listo','#16A34A','Entregado ✓','entregado'], entregado:['Entregado','#5B6B87','',''], cancelado:['Cancelado','#B42318','','']};
+const PREV = {preparando:'nuevo', listo:'preparando', entregado:'listo', cancelado:'nuevo'};
+const isToday = () => ymd(pDate) === ymd(new Date());
+async function loadOrders(quiet){
+  try {
+    const list = await api('pedidos', {fecha: ymd(pDate)});
+    const fresh = isToday() && seen ? list.filter(o => !seen.has(o.k)).map(o => o.k) : [];
+    if (isToday()) seen = new Set(list.map(o => o.k));
+    orders = list; drawOrders(fresh);
+    if (fresh.length) { say(fresh.length > 1 ? `${fresh.length} pedidos nuevos` : 'Pedido nuevo', 'ok'); try { navigator.vibrate && navigator.vibrate(200); } catch(e) {} }
+  } catch(e) { if (!quiet) $('#pList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+function drawOrders(fresh = []){
+  const d = pDate, today = isToday();
+  $('#pDay').innerHTML = `${today ? 'Hoy' : d.toLocaleDateString('es-CL', {weekday:'long'})}<small>${d.toLocaleDateString('es-CL', {day:'numeric', month:'long'})}</small>`;
+  $('#pNext').disabled = today;
+  const valid = orders.filter(o => o.estado !== 'cancelado'), open = orders.filter(o => ['nuevo','preparando','listo'].includes(o.estado));
+  $('#pN').textContent = valid.length; $('#pT').textContent = fmt(valid.reduce((a,o) => a + (o.total||0), 0)); $('#pP').textContent = open.length;
+  $('#pBadge').textContent = today ? (orders.filter(o => o.estado === 'nuevo').length || '') : '';
+  const rank = {nuevo:0, preparando:1, listo:2, entregado:3, cancelado:4};
+  const list = [...orders].sort((a,b) => rank[a.estado] - rank[b.estado] || b.t - a.t);
+  if (!list.length) { $('#pList').innerHTML = `<div class="empty">${today ? 'Todavía no hay pedidos hoy. Aparecen aquí apenas un cliente envía su pedido desde la carta.' : 'No hubo pedidos este día.'}</div>`; return; }
+  $('#pList').innerHTML = list.map(o => { const S = STATES[o.estado] || STATES.nuevo, t = new Date(o.t);
+    return `<article class="ord ${['entregado','cancelado'].includes(o.estado)?'done':''} ${fresh.includes(o.k)?'new':''}" style="--c:${S[1]}" data-k="${esc(o.k)}">
+      <div class="ord-h"><b>#${esc(o.num)}</b><span class="who">${esc(o.name)}</span><span class="st">${S[0]}</span><time>${z2(t.getHours())}:${z2(t.getMinutes())}</time></div>
+      <div class="where">${o.mode === 'delivery' ? '🛵 Delivery · ' + esc(o.addr) : '🏠 Retiro en el local'}</div>
+      <ul>${(o.items||[]).map(i => `<li><span class="q">${i.q}×</span><span>${esc(i.n)}${i.opt?`<small>${esc(i.opt)}</small>`:''}${i.note?`<small>“${esc(i.note)}”</small>`:''}</span><span class="p">${fmt(i.px*i.q)}</span></li>`).join('')}</ul>
+      ${o.note ? `<div class="note">📝 ${esc(o.note)}</div>` : ''}
+      <div class="ord-f"><div><div class="tot">${fmt(o.total)}</div><div class="pay">${esc(o.pay)}${o.mode==='delivery'?' · + delivery':''}</div></div>
+        ${PREV[o.estado] ? `<button type="button" class="back press" data-st="${PREV[o.estado]}">↩ volver</button>` : ''}
+        ${o.estado === 'nuevo' ? '<button type="button" class="back press" data-st="cancelado">Cancelar</button>' : ''}
+        ${S[3] ? `<button type="button" class="go press" style="--n:${STATES[S[3]][1]}" data-st="${S[3]}">${S[2]}</button>` : ''}</div>
+    </article>`; }).join('');
+}
+$('#pList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-st]'); if (!b) return; const k = b.closest('.ord').dataset.k, st = b.dataset.st;
+  if (st === 'cancelado' && !confirm('¿Cancelar este pedido?')) return;
+  const o = orders.find(x => x.k === k), old = o.estado; o.estado = st; drawOrders();
+  try { orders = await run('Guardando', () => api('estado', {fecha: ymd(pDate), k, estado: st})); drawOrders(); } catch(x) { o.estado = old; drawOrders(); }
+});
+$('#pPrev').onclick = () => { pDate = new Date(pDate.getTime() - 86400000); $('#pList').innerHTML = '<div class="loading"><div><div class="spin"></div>Cargando…</div></div>'; loadOrders(); };
+$('#pNext').onclick = () => { if (isToday()) return; pDate = new Date(pDate.getTime() + 86400000); if (ymd(pDate) > ymd(new Date())) pDate = new Date(); loadOrders(); };
+// revisa pedidos nuevos cada 20 segundos mientras el panel está abierto
+function startOrders(){ loadOrders(true); clearInterval(pTimer); pTimer = setInterval(() => { if (!document.hidden && clave && isToday()) loadOrders(true); }, 20000); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && clave) loadOrders(true); });
 </script>
 </body>
 </html>

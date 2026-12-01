@@ -21,3 +21,33 @@ export async function subirFoto(nombre, buf) {
   const r = await put(`fotos/${slug}.jpg`, buf, { access: 'public', contentType: 'image/jpeg', addRandomSuffix: true });
   return r.url;
 }
+
+/* ---------- pedidos ----------
+   Cada día es un archivo JSON. La carpeta lleva un código secreto (PEDIDOS_SECRETO en Vercel)
+   para que nadie pueda adivinar la dirección y leer nombres o direcciones de clientes. */
+const espera = ms => new Promise(r => setTimeout(r, ms));
+export const rutaDia = fecha => `pedidos/${process.env.PEDIDOS_SECRETO || 'sin-secreto'}/${fecha}.json`;
+
+export async function leerDia(fecha) {
+  const r = await get(rutaDia(fecha), { access: 'public', useCache: false });
+  if (!r || r.statusCode !== 200 || !r.stream) return { data: null, etag: null };
+  return { data: JSON.parse(await new Response(r.stream).text()), etag: r.blob && r.blob.etag };
+}
+
+// lee, cambia y guarda el día; si otro cambio llegó al mismo tiempo, lo vuelve a intentar
+export async function cambiarDia(fecha, fn) {
+  for (let i = 0; ; i++) {
+    const { data, etag } = await leerDia(fecha);
+    const nuevo = fn(data || { pedidos: [] });
+    try {
+      await put(rutaDia(fecha), JSON.stringify(nuevo), {
+        access: 'public', addRandomSuffix: false, contentType: 'application/json', cacheControlMaxAge: 60,
+        ...(etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }),
+      });
+      return nuevo;
+    } catch (e) {
+      if (i >= 5) throw e;
+      await espera(120 + Math.random() * 380);
+    }
+  }
+}

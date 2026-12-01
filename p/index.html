@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Detalle del pedido · Bestsushi</title>
+<meta name="theme-color" content="#1B5FD4">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap">
+<style>
+/* Página que abre el link "Detalle del pedido" del WhatsApp: muestra el pedido tal como se guardó al enviarlo. */
+:root{--blue:#1B5FD4;--blue-ink:#0A2A6B;--ink:#0E1A33;--muted:#5B6B87;--paper:#F2F5FB;--line:#DDE5F2;--font:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.top{background:radial-gradient(120% 90% at 85% 0%,#2E74EA 0%,var(--blue) 45%,#1449B8 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 64px}
+.top .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.mark{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;flex-shrink:0}
+.koi{display:inline-block;width:30px;height:21px;background:var(--blue);-webkit-mask:url('/marca/koi.png') center/contain no-repeat;mask:url('/marca/koi.png') center/contain no-repeat}
+.top b{font-size:16px;font-weight:900;letter-spacing:.14em}
+main{max-width:560px;margin:-46px auto 0;padding:0 14px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 14px 30px rgba(14,26,51,.1)}
+.ok{display:flex;gap:10px;align-items:flex-start;background:#EAF7EF;color:#14532D;border-radius:14px;padding:11px 12px;font-size:13.5px;font-weight:600;margin-bottom:14px}
+h1{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em}
+.meta{color:var(--muted);font-size:13.5px;font-weight:600;margin-top:2px}
+.st{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:5px 10px;border-radius:999px;background:#E7EEFB;color:var(--blue-ink)}
+ul{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+li{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+li .q{font-weight:900;min-width:30px}
+li .tx{flex:1;min-width:0}
+li .tx b{display:block;font-size:15px}
+li .tx small{display:block;color:var(--muted);font-size:13px}
+li .p{font-weight:800;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+.tot b{font-size:26px;font-weight:900}
+.small{color:var(--muted);font-size:13px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0 0;font-size:14px}
+dt{color:var(--muted);font-weight:700}
+dd{margin:0;font-weight:700}
+.err{text-align:center;padding:30px 10px;color:var(--muted)}
+.btn{display:block;text-align:center;margin-top:16px;color:var(--blue-ink);font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><span class="mark"><span class="koi"></span></span><b>BESTSUSHI</b></div></header>
+<main><div class="card" id="box"><div class="err">Cargando pedido…</div></div><a class="btn" href="/">Ver la carta</a></main>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const fmt = n => '$' + Number(n||0).toLocaleString('es-CL');
+const ESTADO = {nuevo:'Recibido', preparando:'En preparación', listo:'Listo', entregado:'Entregado', cancelado:'Cancelado'};
+const k = new URLSearchParams(location.search).get('k') || '';
+fetch('/api/pedido?k=' + encodeURIComponent(k)).then(r => r.json()).then(j => {
+  if (!j.ok) throw new Error(j.error);
+  const p = j.data, t = new Date(p.t);
+  document.getElementById('box').innerHTML = `
+    <div class="ok">✓ <span>Este es el pedido tal como se armó en bestsushi.cl, con los precios de la carta.</span></div>
+    <h1>Pedido #${esc(p.num)}</h1>
+    <div class="meta">${t.toLocaleDateString('es-CL', {weekday:'long', day:'numeric', month:'long'})} · ${t.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'})}</div>
+    <span class="st">${esc(ESTADO[p.estado] || p.estado)}</span>
+    <ul>${p.items.map(i => `<li><span class="q">${i.q}×</span><span class="tx"><b>${esc(i.n)}</b>${i.opt?`<small>${esc(i.opt)}</small>`:''}${i.note?`<small>“${esc(i.note)}”</small>`:''}</span><span class="p">${fmt(i.px * i.q)}</span></li>`).join('')}</ul>
+    <div class="tot"><span>Total</span><b>${fmt(p.total)}</b></div>
+    ${p.mode === 'delivery' ? '<div class="small">+ delivery según el sector</div>' : ''}
+    <dl><dt>Nombre</dt><dd>${esc(p.name)}</dd>
+      <dt>${p.mode === 'delivery' ? 'Delivery a' : 'Entrega'}</dt><dd>${p.mode === 'delivery' ? esc(p.addr) : 'Retiro en el local'}</dd>
+      <dt>Pago</dt><dd>${esc(p.pay)}</dd>${p.note ? `<dt>Comentario</dt><dd>${esc(p.note)}</dd>` : ''}</dl>`;
+}).catch(() => { document.getElementById('box').innerHTML = '<div class="err">No encontramos este pedido. Revisa que el link esté completo.</div>'; });
+</script>
+</body>
+</html>

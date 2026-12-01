@@ -10,6 +10,7 @@ Cada commit a la rama `main` se publica solo en 1–2 minutos. No hay que tocar 
 - **Lo que diga el panel manda sobre `menu.js`.** Si el usuario pide cambiar un precio, un agotado o el Roll del mes, dile que lo haga en el panel; cambiarlo en `menu.js` no se verá si el panel ya tiene ese producto guardado.
 - `menu.js` sigue siendo la base: fotos originales, opciones de los productos originales, promociones (lista de rolls), sugerencias del carrito, y el respaldo si el panel no responde.
 - Si agregas un producto en `menu.js`, también aparecerá en el panel recién cuando Gaspar lo guarde; avísale.
+- **Pedidos:** cuando el cliente envía su pedido por WhatsApp, la carta lo guarda con `POST /api/pedido` (precios de la carta) y el mensaje lleva el link `bestsushi.cl/p/?k=…` para verificarlo (`p/index.html`). Gaspar los ve en la pestaña **Pedidos** del panel (estados nuevo → preparando → listo → entregado / cancelado). Se guardan por día en Blob, en una carpeta secreta (`PEDIDOS_SECRETO`, variable de entorno en Vercel) porque tienen nombres y direcciones de clientes.
 - No pongas la clave del panel en ningún archivo del repositorio.
 
 ## Archivos

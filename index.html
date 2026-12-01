@@ -896,20 +896,34 @@ function send(e){
   keepForm(); let ok = true;
   [['#fName', form.name], ...(form.mode==='delivery' ? [['#fAddr', form.addr]] : [])].forEach(([s,v]) => { const el = $(s); const bad = !v.trim(); el.classList.toggle('err', bad); if (bad) ok = false; });
   if (!ok) { e.preventDefault(); const f = document.querySelector('.fld.err input'); f && f.focus(); return; }
-  toast('Abriendo WhatsApp…'); $('#pCode').textContent = '#' + code(); party();
+  saveOrder(); toast('Abriendo WhatsApp…'); $('#pCode').textContent = '#' + code(); party();
 }
 /* número de pedido: día+mes y 3 cifras (ej. 2910-384). Se mantiene igual hasta que se envía. */
-let orderCode = null;
-function code(){ if (!orderCode){ const d = new Date(); orderCode = `${String(d.getDate()).padStart(2,'0')}${String(d.getMonth()+1).padStart(2,'0')}-${String(Math.floor(Math.random()*900)+100)}`; } return orderCode; }
+let orderCode = null, orderKey = null;
+function code(){ if (!orderCode){ const d = new Date(), z = n => String(n).padStart(2,'0');
+  orderCode = `${z(d.getDate())}${z(d.getMonth()+1)}-${String(Math.floor(Math.random()*900)+100)}`;
+  // clave secreta del pedido para el link de verificación: fecha + 10 letras/números al azar
+  const a = new Uint8Array(10); (window.crypto || {getRandomValues: x => x.map(() => Math.random()*256)}).getRandomValues(a);
+  orderKey = `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-` + [...a].map(n => 'abcdefghijkmnpqrstuvwxyz23456789'[n % 32]).join(''); }
+  return orderCode; }
+const verifyUrl = () => { code(); return `https://bestsushi.cl/p/?k=${orderKey}`; };
+/* guarda el pedido real (con los precios de la carta) para que Gaspar lo pueda comparar con el WhatsApp */
+function saveOrder(){
+  code();
+  const body = JSON.stringify({k: orderKey, num: orderCode, form,
+    items: cart.map(l => { const i = ITEMS[l.id]; return {n: i.n, opt: l.opt || '', note: l.note || '', q: l.q, px: lp(l)}; })});
+  try { fetch('/api/pedido', {method:'POST', headers:{'Content-Type':'application/json'}, body, keepalive:true}).catch(() => {}); } catch(e) {}
+}
 function waUrl(){
   const lines = cart.map(l => { const i = ITEMS[l.id]; return `• ${l.q} × ${i.n}${l.opt?` (${l.opt})`:''}${l.note?` — ${l.note}`:''}: ${fmt(lp(l)*l.q)}`; });
   const msg = [
-    `*Pedido #${code()}*`, '¡Hola Bestsushi! 🍣 Quiero hacer este pedido:', '', ...lines, '',
+    `*Pedido #${code()}*`, '¡Hola Bestsushi! Quiero hacer este pedido:', '', ...lines, '',
     `*Total: ${fmt(total())}*${form.mode==='delivery'?' + delivery':''}`, '',
     `Nombre: ${form.name.trim()}`,
     form.mode==='delivery' ? `Delivery a: ${form.addr.trim()}` : 'Retiro en el local',
     `Pago: ${form.pay}`,
     ...(form.note.trim() ? [`Comentario: ${form.note.trim()}`] : []),
+    '', `Detalle del pedido: ${verifyUrl()}`,
   ].join('\n');
   return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
 }
@@ -1077,7 +1091,7 @@ function party(){
   try { localStorage.setItem(LAST, JSON.stringify({items: cart, at: Date.now(), code: orderCode})); } catch(e) {}
   hide(); setTimeout(() => $('#party').classList.add('on'), 200);
 }
-$('#partyDone').onclick = () => { cart = []; orderCode = null; save(); refresh(); $('#party').classList.remove('on'); scrollTo({top:0}); showAgain(); };
+$('#partyDone').onclick = () => { cart = []; orderCode = null; orderKey = null; save(); refresh(); $('#party').classList.remove('on'); scrollTo({top:0}); showAgain(); };
 $('#partyBack').onclick = () => $('#party').classList.remove('on');
 
 let tt; function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 1800); }
