@@ -195,7 +195,8 @@ footer a{color:var(--blue-ink);font-weight:700;text-decoration:none}
 .bstep h4 i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px}
 .bstep .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
 .bstep .chips::-webkit-scrollbar{display:none}
-#bSteps{display:grid;gap:14px}
+#bSteps{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#bSteps > *{min-width:0}
 .bstep .chip{white-space:nowrap;flex:none}
 .bgrp.err h4{color:#C2410C}
 .bgrp.err .chips{animation:shake 300ms}
@@ -284,7 +285,7 @@ footer a{color:var(--blue-ink);font-weight:700;text-decoration:none}
 .sh-foot{flex-shrink:0}
 .sh-foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
 .close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#0E1A33;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 10px rgba(8,18,40,.15);z-index:2}
-.pd-photo{margin:12px -18px 0;aspect-ratio:1/1;max-height:52svh;background:linear-gradient(145deg,#2B6FE0,#1449B8) center/cover;display:grid;place-items:center}
+.pd-photo{margin:12px -18px 0;height:min(100vw,600px,52svh);background:linear-gradient(145deg,#2B6FE0,#1449B8) center/cover;display:grid;place-items:center}
 .pd-photo .koi{width:120px;height:86px;opacity:.5}
 .pd-photo{position:relative;overflow:hidden}
 .gal{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-self:stretch}
@@ -737,7 +738,10 @@ document.querySelectorAll('.sec').forEach(s => io.observe(s));
 /* hojas */
 let openSheet = null, lastFocus = null;
 function show(sheet){
-  lastFocus = document.activeElement; sheet.hidden = false;
+  // si había otra hoja abierta (o una cerrándose), se cierra al tiro para que no quede la página bloqueada
+  if (openSheet && openSheet !== sheet) { openSheet.classList.remove('on'); openSheet.style.transform = ''; openSheet.hidden = true; }
+  if (!openSheet) lastFocus = document.activeElement;
+  sheet.style.transform = ''; sheet.style.transition = ''; sheet.hidden = false;
   requestAnimationFrame(() => { sheet.classList.add('on'); $('#scrim').classList.add('on'); });
   document.body.style.overflow = 'hidden'; openSheet = sheet;
   setTimeout(() => sheet.querySelector('.close').focus({preventScroll:true}), 60);
@@ -745,7 +749,8 @@ function show(sheet){
 function hide(){
   if (!openSheet) return; const s = openSheet; openSheet = null;
   s.classList.remove('on'); $('#scrim').classList.remove('on'); document.body.style.overflow = '';
-  setTimeout(() => { s.hidden = true; }, 380); lastFocus && lastFocus.focus({preventScroll:true});
+  // solo se oculta si nadie la volvió a abrir mientras se cerraba (si no, quedaba invisible y la página sin scroll)
+  setTimeout(() => { if (openSheet !== s) s.hidden = true; }, 380); lastFocus && lastFocus.focus({preventScroll:true});
 }
 $('#scrim').onclick = hide;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = hide);
@@ -758,11 +763,13 @@ document.querySelectorAll('.sheet').forEach(sh => {
     y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; sh.style.transition = 'none';
   }, {passive:true});
   sh.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = `translateY(${dy}px)`; }, {passive:true});
-  sh.addEventListener('touchend', () => {
+  const end = () => {
     if (y0 === null) return; sh.style.transition = ''; const v = dy / (Date.now() - t0);
     if (dy > 120 || v > 0.6) { sh.style.transform = ''; hide(); } else sh.style.transform = '';
     y0 = null;
-  });
+  };
+  sh.addEventListener('touchend', end);
+  sh.addEventListener('touchcancel', () => { dy = 0; end(); });   // si el teléfono corta el gesto, la hoja vuelve a su lugar
 });
 
 /* detalle de producto */
