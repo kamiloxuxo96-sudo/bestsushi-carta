@@ -430,7 +430,7 @@ function editHTML(r){
     <div class="fld"><label>Categoría</label><select data-f="cat">${cats().map(c => `<option${c===r.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
     <div class="fld"><label>Fotos</label><div class="gal" data-gal>${galHTML(r)}</div><small>La primera es la que se ve en la carta. Si hay varias, el cliente las desliza.</small></div>
     <div class="fld"><label>Opciones para elegir (proteínas, vegetales, salsas…)</label><div data-opts>${optsHTML()}</div>
-      <small>El cliente elige al tocar el producto. "+$ c/u" suma ese valor por cada opción elegida (ej. palta extra). "Reemplaza a la proteína normal": para proteínas especiales con costo. Si el cliente elige una de aquí, ya no está obligado a elegir la proteína normal; también puede llevar las dos.</small></div>
+      <small>El cliente elige al tocar el producto. "+$ c/u" suma ese valor por cada opción elegida (ej. palta extra). "Reemplaza a la proteína normal": para proteínas especiales con costo. El cliente elige una normal o una especial (no las dos); la cantidad la manda el grupo de proteína normal.</small></div>
     <div class="row-btns">
       <button type="button" class="btn btn-blue press" data-saveedit>Guardar cambios</button>
       ${yes(r.rdm) || r.id === 'arma' ? '' : '<button type="button" class="btn btn-line press" data-rdm>⭐ Roll del mes</button>'}

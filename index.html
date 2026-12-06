@@ -280,7 +280,8 @@ footer a{color:var(--blue-ink);font-weight:700;text-decoration:none}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:600px;margin:0 auto;background:var(--card);border-radius:26px 26px 0 0;max-height:92svh;display:flex;flex-direction:column;transform:translateY(105%);transition:transform 420ms var(--ease-drawer);box-shadow:0 -20px 50px rgba(8,18,40,.25)}
 .sheet.on{transform:none}
 .grab{width:42px;height:5px;border-radius:99px;background:var(--line);margin:10px auto 0;flex-shrink:0}
-.sh-scroll{overflow-y:auto;overscroll-behavior:contain;padding:0 18px 12px}
+.sh-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 12px}
+.sh-foot{flex-shrink:0}
 .sh-foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
 .close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#0E1A33;font-size:20px;display:grid;place-items:center;box-shadow:0 2px 10px rgba(8,18,40,.15);z-index:2}
 .pd-photo{margin:12px -18px 0;aspect-ratio:1/1;max-height:52svh;background:linear-gradient(145deg,#2B6FE0,#1449B8) center/cover;display:grid;place-items:center}
@@ -784,8 +785,8 @@ function openItem(id){
   show($('#pd'));
 }
 /* reglas de cada grupo: n = máximo, min = mínimo (0 = opcional), extra = suma por opción, solo = máximo si los otros grupos están vacíos,
-   alt = puede reemplazar al grupo de arriba (ej. proteínas especiales con costo): el mínimo del de arriba se cumple eligiendo en cualquiera de los dos;
-   cada grupo mantiene su propio máximo, así que también se pueden elegir ambos */
+   alt = reemplaza a la proteína normal (ej. proteínas especiales con costo): se elige en uno u otro grupo; ambos comparten el mínimo
+   y el máximo del grupo de proteína normal, así que al tocar una especial se suelta la normal y al revés */
 const gMin = g => g.min ?? (g.n || 1);
 // el grupo "alt" se une al grupo de proteína normal más cercano hacia arriba (o, si no hay, al de justo arriba)
 const isProt = g => /^prote/.test(String(g.k).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase());
@@ -794,12 +795,13 @@ function gBase(opts, gi){ if (!opts[gi] || !opts[gi].alt) return gi;
   let k = gi - 1; while (k > 0 && opts[k].alt) k--; return Math.max(0, k); }
 const gUnit = (opts, gi) => { const b = gBase(opts, gi); return opts.map((g,k) => k).filter(k => k === b || (opts[k].alt && k !== b && gBase(opts, k) === b)); };
 const uCount = (u, sel) => u.reduce((a,k) => a + (sel[k]||[]).length, 0);
-function gMax(opts, gi, sel){ const g = opts[gi];
+function gMax(opts, gi, sel){ const g = opts[gi]; if (gUnit(opts, gi).length > 1) return opts[gBase(opts, gi)].n || 1;
   if (g.solo && opts.every((o,k) => k === gi || (o.extra && !o.alt) || !(sel[k]||[]).length)) return g.solo; return g.n || 1; }
-function grpLabel(g, opts, gi){ if (g.alt) return g.extra ? `+${fmt(g.extra)} c/u · opcional` : 'opcional';
+function grpLabel(g, opts, gi){ if (g.alt) return g.extra ? `+${fmt(g.extra)} · en vez de la normal` : 'en vez de la normal';
   const more = opts && gUnit(opts, gi).length > 1;
   if (g.extra && !more) return `opcional · hasta ${g.n||1}`; const n = g.n || 1, m = gMin(g);
-  if (more && m > 0) return n > 1 ? `hasta ${n} · o una especial` : 'Elige 1 · o una especial';
+  const solo1 = opts && opts.filter(o => !o.extra && !o.alt).length === 1;   // si es el único grupo principal, igual hay que elegir algo
+  if (more && (m > 0 || solo1)) return n > 1 ? `hasta ${n} · o una especial` : 'Elige 1 · o una especial';
   if (m === 0) return n > 1 ? `opcional · hasta ${n}` : 'opcional'; return m === n ? `Elige ${n}` : `Elige ${m} a ${n}`; }
 function unitPrice(i, sel){ return i.p + (OPTS[i.o]||[]).reduce((a,g,gi) => a + (g.extra ? g.extra * (sel[gi]||[]).length : 0), 0); }
 function optText(opts, sel){ return opts.map((g,gi) => { const s = sel[gi] || [];
@@ -821,7 +823,7 @@ $('#pdPlus').onclick = () => { cur.q = Math.min(30, cur.q + 1); updPd(); };
 function badGroups(opts, sel){ const bad = new Set(); let msg = 'Elige las opciones marcadas';
   opts.forEach((g,gi) => { const u = gUnit(opts, gi);
     if (u.length > 1) { if (gi !== u[0]) return; if (uCount(u, sel) < gMin(opts[gi])) u.forEach(k => bad.add(k));
-      u.forEach(k => { if ((sel[k]||[]).length > (opts[k].n || 1)) bad.add(k); }); return; }
+      if (uCount(u, sel) > (opts[gi].n || 1)) u.forEach(k => bad.add(k)); return; }
     const n = (sel[gi]||[]).length; if (n < gMin(g) || n > gMax(opts, gi, sel)) bad.add(gi); });
   const main = opts.map((g,gi) => gi).filter(gi => !opts[gi].extra && !opts[gi].alt);
   if (!bad.size && main.length && main.every(gi => gMin(opts[gi]) === 0 && !uCount(gUnit(opts, gi), sel))) { main.forEach(k => bad.add(k)); msg = 'Elige al menos una proteína o un vegetal'; }
@@ -830,7 +832,11 @@ function badGroups(opts, sel){ const bad = new Set(); let msg = 'Elige las opcio
 function pickOpt(opts, sel, g, c){ let s = sel[g] || [];
   if (s.includes(c)) s = s.filter(x => x !== c);
   else { const n = gMax(opts, g, {...sel, [g]: s}); if (n === 1) s = [c]; else { s = [...s, c]; if (s.length > n) s.shift(); } }
-  sel[g] = s; opts.forEach((o,k) => { const mx = gMax(opts, k, sel); if ((sel[k]||[]).length > mx) sel[k] = sel[k].slice(-mx); }); }
+  sel[g] = s;
+  const u = gUnit(opts, g);   // proteína normal + especiales: el total entre ellas no pasa del máximo; se suelta lo elegido en los otros grupos
+  if (u.length > 1 && s.includes(c)) { const mx = opts[u[0]].n || 1;
+    for (const k of u) { if (k === g) continue; while (uCount(u, sel) > mx && (sel[k]||[]).length) sel[k] = sel[k].slice(1); } }
+  opts.forEach((o,k) => { const mx = gMax(opts, k, sel); if ((sel[k]||[]).length > mx) sel[k] = sel[k].slice(-mx); }); }
 $('#pdAdd').onclick = () => {
   if (ITEMS[cur.id].agotado) { toast('Agotado por hoy'); return; }
   const i = ITEMS[cur.id], opts = OPTS[i.o] || [];
