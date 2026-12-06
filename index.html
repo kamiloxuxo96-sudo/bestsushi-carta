@@ -195,6 +195,10 @@ footer a{color:var(--blue-ink);font-weight:700;text-decoration:none}
 .bstep h4 i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px}
 .bstep .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
 .bstep .chips::-webkit-scrollbar{display:none}
+#bSteps{display:grid;gap:14px}
+.bstep .chip{white-space:nowrap;flex:none}
+.bgrp.err h4{color:#C2410C}
+.bgrp.err .chips{animation:shake 300ms}
 .chip small{font-weight:600;opacity:.7;margin-left:4px}
 /* ---------- RULETA / REPETIR ---------- */
 .intro-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -423,8 +427,7 @@ footer a{color:var(--blue-ink);font-weight:700;text-decoration:none}
       <div class="build-tx"><h2 id="buildH">Arma tu <span>roll</span></h2><p id="bDesc">Elige envoltura y relleno. 10 piezas con queso crema.</p><div class="pr" id="bPrice">desde $4.300</div></div>
     </div>
     <div class="bstep"><h4><i>1</i>Envoltura</h4><div class="chips" id="bS1"></div></div>
-    <div class="bstep"><h4><i>2</i>Proteína <small style="font-weight:600;color:var(--muted)">opcional</small></h4><div class="chips" id="bS2"></div></div>
-    <div class="bstep"><h4><i>3</i>Vegetal <small style="font-weight:600;color:var(--muted)">opcional · sin proteína hasta 2</small></h4><div class="chips" id="bS3"></div></div>
+    <div id="bSteps"></div>
     <button class="btn btn-blue press" type="button" id="bAdd" style="width:100%"><span>Agregar mi roll</span><span id="bTot">—</span></button>
   </div>
 </section>
@@ -517,7 +520,7 @@ function extra(it, r){
   if (o.startsWith('[')){   // opciones armadas en el panel: [{k, c:[...], n, min, extra, solo}]
     let g = []; try { g = JSON.parse(o); } catch(e) {}
     g = (Array.isArray(g) ? g : []).map(x => x && Array.isArray(x.c) ? {k:String(x.k || 'Elige').slice(0,60), c:x.c.map(String).filter(Boolean).slice(0,30),
-      n:int(x.n || 1, 1, 10), min:int(x.min ?? 1, 0, 10), ...(x.extra ? {extra:int(x.extra, 0, 100000)} : {}), ...(x.solo ? {solo:int(x.solo, 1, 10)} : {})} : null).filter(x => x && x.c.length);
+      n:int(x.n || 1, 1, 10), min:int(x.min ?? 1, 0, 10), ...(x.extra ? {extra:int(x.extra, 0, 100000)} : {}), ...(x.solo ? {solo:int(x.solo, 1, 10)} : {}), ...(x.alt ? {alt:1} : {})} : null).filter(x => x && x.c.length);
     if (g.length){ OPTS['panel_' + it.id] = g; it.o = 'panel_' + it.id; } else { delete it.o; }
   } else if (o){ const groups = o.split(/[;\n]+/).map(g => { const [k, ...rest] = g.split(':'); const c = (rest.length ? rest.join(':') : k).split(',').map(x => x.trim()).filter(Boolean);
       return c.length ? {k: rest.length ? k.trim() : 'Elige', c} : null; }).filter(Boolean);
@@ -540,7 +543,7 @@ function applySheet(rows){
       if (name) it.n = name; if (desc && !it.rolls) it.d = desc; if (price > 0) it.p = price;
       it.agotado = isYes(r.ag); if (String(r.ver ?? '').trim()) it.oculto = isNo(r.ver);
       extra(it, r);
-      if (!rdm && isYes(r.rdm)) rdm = id;
+      if (!rdm && isYes(r.rdm) && id !== 'arma') rdm = id;
     } else if (name && price > 0){   // producto nuevo (desde la planilla o el panel)
       const cn = norm(r.cat) || 'otros';
       let cat = MENU.find(c => norm(c.name.join('')) === cn);
@@ -562,7 +565,9 @@ function BOOT(){
 /* ======================= LÓGICA ======================= */
 const $ = s => document.querySelector(s);
 const fmt = n => '$' + n.toLocaleString('es-CL');
-MENU.forEach(c => c.items = c.items.filter(i => !i.oculto));
+const ARMA = MENU.flatMap(c => c.items).find(i => i.id === 'arma');   // opciones de "Arma tu roll" (no es un producto de la carta)
+MENU.forEach(c => c.items = c.items.filter(i => !i.oculto && i.id !== 'arma'));
+for (let k = MENU.length - 1; k >= 0; k--) if (!MENU[k].items.length) MENU.splice(k, 1);
 const ITEMS = {}; MENU.forEach(c => c.items.forEach(i => ITEMS[i.id] = {...i, cat:c.id}));
 const esc = s => String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const KEY = 'bestsushi-pedido-v1';
@@ -770,7 +775,7 @@ function openItem(id){
   if (i.rolls) $('#pdDesc').innerHTML = `<ul class="pd-list">${i.rolls.map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}${r[2]?`<em>${esc(r[2])}</em>`:''}</span></li>`).join('')}</ul>`;
   else $('#pdDesc').textContent = i.d || (MENU.find(c=>c.id===i.cat).note || '');
   const opts = OPTS[i.o] || [];
-  $('#pdOpts').innerHTML = opts.map((g,gi) => `<div class="grp" data-g="${gi}"><h4>${esc(g.k)}<small>${grpLabel(g)}</small></h4>
+  $('#pdOpts').innerHTML = opts.map((g,gi) => `<div class="grp" data-g="${gi}"><h4>${esc(g.k)}<small>${grpLabel(g, opts, gi)}</small></h4>
     <div class="chips">${g.c.map(c => `<button type="button" class="chip press" aria-pressed="false" data-g="${gi}" data-c="${esc(c)}">${esc(c)}${g.extra?`<small>+${fmt(g.extra)}</small>`:''}</button>`).join('')}</div></div>`).join('')
     + (opts.some(g => g.solo) ? `<p class="opt-hint">Elige al menos una proteína o un vegetal. Sin proteína puedes elegir 2 vegetales.</p>` : '');
   $('#pdNote').value = ''; $('#pdQty').textContent = 1; updPd();
@@ -778,23 +783,33 @@ function openItem(id){
   $('#pdAdd').firstElementChild.textContent = i.agotado ? 'Agotado hoy' : 'Agregar';
   show($('#pd'));
 }
-/* reglas de cada grupo: n = máximo, min = mínimo (0 = opcional), extra = suma por opción, solo = máximo si los otros grupos están vacíos */
+/* reglas de cada grupo: n = máximo, min = mínimo (0 = opcional), extra = suma por opción, solo = máximo si los otros grupos están vacíos,
+   alt = puede reemplazar al grupo de arriba (ej. proteínas especiales con costo): el mínimo del de arriba se cumple eligiendo en cualquiera de los dos;
+   cada grupo mantiene su propio máximo, así que también se pueden elegir ambos */
 const gMin = g => g.min ?? (g.n || 1);
-function gMax(opts, gi, sel){ const g = opts[gi]; if (g.solo && opts.every((o,k) => k === gi || o.extra || !(sel[k]||[]).length)) return g.solo; return g.n || 1; }
-function grpLabel(g){ if (g.extra) return `opcional · hasta ${g.n||1}`; const n = g.n || 1, m = gMin(g);
+// el grupo "alt" se une al grupo de proteína normal más cercano hacia arriba (o, si no hay, al de justo arriba)
+const isProt = g => /^prote/.test(String(g.k).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase());
+function gBase(opts, gi){ if (!opts[gi] || !opts[gi].alt) return gi;
+  for (let k = gi - 1; k >= 0; k--) if (!opts[k].alt && !opts[k].extra && isProt(opts[k])) return k;
+  let k = gi - 1; while (k > 0 && opts[k].alt) k--; return Math.max(0, k); }
+const gUnit = (opts, gi) => { const b = gBase(opts, gi); return opts.map((g,k) => k).filter(k => k === b || (opts[k].alt && k !== b && gBase(opts, k) === b)); };
+const uCount = (u, sel) => u.reduce((a,k) => a + (sel[k]||[]).length, 0);
+function gMax(opts, gi, sel){ const g = opts[gi];
+  if (g.solo && opts.every((o,k) => k === gi || (o.extra && !o.alt) || !(sel[k]||[]).length)) return g.solo; return g.n || 1; }
+function grpLabel(g, opts, gi){ if (g.alt) return g.extra ? `+${fmt(g.extra)} c/u · opcional` : 'opcional';
+  const more = opts && gUnit(opts, gi).length > 1;
+  if (g.extra && !more) return `opcional · hasta ${g.n||1}`; const n = g.n || 1, m = gMin(g);
+  if (more && m > 0) return n > 1 ? `hasta ${n} · o una especial` : 'Elige 1 · o una especial';
   if (m === 0) return n > 1 ? `opcional · hasta ${n}` : 'opcional'; return m === n ? `Elige ${n}` : `Elige ${m} a ${n}`; }
 function unitPrice(i, sel){ return i.p + (OPTS[i.o]||[]).reduce((a,g,gi) => a + (g.extra ? g.extra * (sel[gi]||[]).length : 0), 0); }
 function optText(opts, sel){ return opts.map((g,gi) => { const s = sel[gi] || [];
+  if (g.alt) return s.join(' + ');
   if (g.extra) return s.length ? `+ ${s.join(' y ')}` : '';
-  return s.length ? s.join(' + ') : (gMin(g) === 0 ? `sin ${g.k.toLowerCase()}` : ''); }).filter(Boolean).join(', '); }
+  return s.length ? s.join(' + ') : (gMin(g) === 0 && !uCount(gUnit(opts, gi), sel) ? `sin ${g.k.toLowerCase()}` : ''); }).filter(Boolean).join(', '); }
 $('#pdOpts').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   const i = ITEMS[cur.id], opts = OPTS[i.o], g = +b.dataset.g, c = b.dataset.c;
-  let s = cur.sel[g] || [];
-  if (s.includes(c)) s = s.filter(x => x !== c);
-  else { const n = gMax(opts, g, {...cur.sel, [g]: s}); if (n === 1) s = [c]; else { s = [...s, c]; if (s.length > n) s.shift(); } }
-  cur.sel[g] = s;
-  opts.forEach((o,k) => { const mx = gMax(opts, k, cur.sel); if ((cur.sel[k]||[]).length > mx) cur.sel[k] = cur.sel[k].slice(-mx); });
+  pickOpt(opts, cur.sel, g, c);
   $('#pdOpts').querySelectorAll('.grp').forEach(x => x.classList.remove('err'));
   $('#pdOpts').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', (cur.sel[+x.dataset.g]||[]).includes(x.dataset.c)));
   updPd();
@@ -802,13 +817,25 @@ $('#pdOpts').addEventListener('click', e => {
 function updPd(){ $('#pdQty').textContent = cur.q; $('#pdTotal').textContent = fmt(unitPrice(ITEMS[cur.id], cur.sel) * cur.q); }
 $('#pdMinus').onclick = () => { cur.q = Math.max(1, cur.q - 1); updPd(); };
 $('#pdPlus').onclick = () => { cur.q = Math.min(30, cur.q + 1); updPd(); };
+/* grupos que faltan o sobran (lo usan el detalle de producto y "Arma tu roll") */
+function badGroups(opts, sel){ const bad = new Set(); let msg = 'Elige las opciones marcadas';
+  opts.forEach((g,gi) => { const u = gUnit(opts, gi);
+    if (u.length > 1) { if (gi !== u[0]) return; if (uCount(u, sel) < gMin(opts[gi])) u.forEach(k => bad.add(k));
+      u.forEach(k => { if ((sel[k]||[]).length > (opts[k].n || 1)) bad.add(k); }); return; }
+    const n = (sel[gi]||[]).length; if (n < gMin(g) || n > gMax(opts, gi, sel)) bad.add(gi); });
+  const main = opts.map((g,gi) => gi).filter(gi => !opts[gi].extra && !opts[gi].alt);
+  if (!bad.size && main.length && main.every(gi => gMin(opts[gi]) === 0 && !uCount(gUnit(opts, gi), sel))) { main.forEach(k => bad.add(k)); msg = 'Elige al menos una proteína o un vegetal'; }
+  return {bad:[...bad], msg}; }
+/* elegir o soltar una opción respetando los máximos */
+function pickOpt(opts, sel, g, c){ let s = sel[g] || [];
+  if (s.includes(c)) s = s.filter(x => x !== c);
+  else { const n = gMax(opts, g, {...sel, [g]: s}); if (n === 1) s = [c]; else { s = [...s, c]; if (s.length > n) s.shift(); } }
+  sel[g] = s; opts.forEach((o,k) => { const mx = gMax(opts, k, sel); if ((sel[k]||[]).length > mx) sel[k] = sel[k].slice(-mx); }); }
 $('#pdAdd').onclick = () => {
   if (ITEMS[cur.id].agotado) { toast('Agotado por hoy'); return; }
-  const i = ITEMS[cur.id], opts = OPTS[i.o] || []; let ok = true, msg = 'Elige las opciones marcadas';
-  const mark = gi => { ok = false; const el = document.querySelector(`.grp[data-g="${gi}"]`); el.classList.remove('err'); void el.offsetWidth; el.classList.add('err'); };
-  opts.forEach((g,gi) => { const n = (cur.sel[gi]||[]).length; if (n < gMin(g) || n > gMax(opts, gi, cur.sel)) mark(gi); });
-  const main = opts.map((g,gi) => gi).filter(gi => !opts[gi].extra);
-  if (ok && main.length && main.every(gi => gMin(opts[gi]) === 0 && !(cur.sel[gi]||[]).length)) { main.forEach(mark); msg = 'Elige al menos una proteína o un vegetal'; }
+  const i = ITEMS[cur.id], opts = OPTS[i.o] || [];
+  const mark = gi => { const el = document.querySelector(`.grp[data-g="${gi}"]`); el.classList.remove('err'); void el.offsetWidth; el.classList.add('err'); };
+  const chk = badGroups(opts, cur.sel), ok = !chk.bad.length, msg = chk.msg; chk.bad.forEach(mark);
   if (!ok) { toast(msg); const f = document.querySelector('.grp.err'); f && f.scrollIntoView({block:'center', behavior:'smooth'}); return; }
   const optTxt = optText(opts, cur.sel), px = unitPrice(i, cur.sel);
   const note = $('#pdNote').value.trim();
@@ -1005,29 +1032,34 @@ function daysLeft(){ const n = new Date(), end = new Date(n.getFullYear(), n.get
 /* ---------- ARMA TU ROLL ---------- */
 const WRAPS_ALL = [['Frito en panko','c1','#E9A23B'],['Envuelto en queso','c2','#F6E7B8'],['Envuelto en sésamo','c3','#E7D8B4'],['Envuelto en nori','c4','#17241B'],['Envuelto en palta','c5','#A9C95A'],['Envuelto en ciboulette','c6','#5F9E3A'],['Envuelto en salmón','c7','#F28C5B']];
 const WRAPS = WRAPS_ALL.filter(w => ITEMS[w[1]]);
-const PROT = {'Pollo':'#F3D3A6','Camarón':'#F7A27E','Kanikama':'#F06A5D'};
-const VEG = {'Palta':'#8DBF4E','Palmito':'#F2EED8','Choclillo':'#F4CF4A','Ciboulette':'#4F8E2E'};
-const bSel = {w:null, p:null, v:[]};   // proteína y vegetal opcionales; sin proteína se pueden elegir 2 vegetales
+/* colores del dibujo; lo que no está en la lista usa el color por defecto */
+const PROT = {'pollo':'#F3D3A6','camaron':'#F7A27E','kanikama':'#F06A5D','salmon':'#F28C5B','carne':'#9B4A3C','vacuno':'#9B4A3C','apanado':'#D9A35B','furay':'#D9A35B'};
+const VEG = {'palta':'#8DBF4E','palmito':'#F2EED8','choclillo':'#F4CF4A','ciboulette':'#4F8E2E','cebollin':'#4F8E2E','pimenton':'#E2483D','queso':'#F6E7B8'};
+const plain = x => String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const tint = (map, x, def) => { const p = plain(x); const k = Object.keys(map).find(k => p.includes(k)); return k ? map[k] : def; };
+const AOPTS = (ARMA && OPTS[ARMA.o]) || [{k:'Proteína',min:0,c:['Pollo','Camarón','Kanikama']},{k:'Vegetal',min:0,solo:2,c:['Palta','Palmito','Choclillo','Ciboulette']}];
+const aProt = gi => isProt(AOPTS[gi]) || !!AOPTS[gi].alt;
+const bSel = {w:null, s:{}};
 const wLabel = w => w[0].replace('Envuelto en ','').replace('Frito en ','En ').replace(/^./,c=>c.toUpperCase());
 function bChips(el, list, key){
   el.innerHTML = list.map(([label, extra]) => `<button type="button" class="chip press" aria-pressed="false" data-b="${key}" data-v="${esc(label)}">${esc(label)}${extra?`<small>${extra}</small>`:''}</button>`).join('');
 }
 bChips($('#bS1'), WRAPS.map(w => [wLabel(w), fmt(ITEMS[w[1]].p)]), 'w');
 WRAPS.forEach((w,k) => { if (ITEMS[w[1]].agotado) $('#bS1').querySelectorAll('.chip')[k].disabled = true; });
-bChips($('#bS2'), Object.keys(PROT).map(x => [x]), 'p');
-bChips($('#bS3'), Object.keys(VEG).map(x => [x]), 'v');
+$('#bSteps').innerHTML = AOPTS.map((g,gi) => `<div class="bstep bgrp" data-g="${gi}"><h4><i>${gi+2}</i>${esc(g.k)} <small style="font-weight:600;color:var(--muted)">${esc(grpLabel(g, AOPTS, gi))}</small></h4>
+  <div class="chips">${g.c.map(c => `<button type="button" class="chip press" aria-pressed="false" data-b="g" data-g="${gi}" data-v="${esc(c)}">${esc(c)}${g.extra?`<small>+${fmt(g.extra)}</small>`:''}</button>`).join('')}</div></div>`).join('');
 $('#arma').addEventListener('click', e => {
   const b = e.target.closest('[data-b]'); if (!b) return;
-  const key = b.dataset.b, v = b.dataset.v;
-  if (key === 'w') bSel.w = v;
-  if (key === 'p') { bSel.p = bSel.p === v ? null : v; if (bSel.p && bSel.v.length > 1) bSel.v = bSel.v.slice(-1); }
-  if (key === 'v') { if (bSel.v.includes(v)) bSel.v = bSel.v.filter(x => x !== v); else { bSel.v = [...bSel.v, v]; const mx = bSel.p ? 1 : 2; if (bSel.v.length > mx) bSel.v = bSel.v.slice(-mx); } }
+  if (b.dataset.b === 'w') bSel.w = b.dataset.v; else pickOpt(AOPTS, bSel.s, +b.dataset.g, b.dataset.v);
   $('#bS1').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === bSel.w));
-  $('#bS2').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === bSel.p));
-  $('#bS3').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', bSel.v.includes(x.dataset.v)));
+  $('#bSteps').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', (bSel.s[+x.dataset.g]||[]).includes(x.dataset.v)));
+  $('#bSteps').querySelectorAll('.bgrp').forEach(x => x.classList.remove('err'));
   paintRoll();
 });
-const bOpt = () => `${bSel.p || 'sin proteína'}, ${bSel.v.length ? bSel.v.join(' + ') : 'sin vegetal'}`;
+const bOpt = () => optText(AOPTS, bSel.s);
+const bExtra = () => AOPTS.reduce((a,g,gi) => a + (g.extra ? g.extra * (bSel.s[gi]||[]).length : 0), 0);
+const bPicked = pred => AOPTS.flatMap((g,gi) => pred(gi) ? (bSel.s[gi]||[]) : []);
+const wFrom = Math.min(...WRAPS.map(w => ITEMS[w[1]].p));
 function paintRoll(){
   const w = WRAPS.find(x => wLabel(x) === bSel.w) || null;
   if (w) $('#bWrap').setAttribute('fill', w[2]);
@@ -1036,22 +1068,26 @@ function paintRoll(){
     dots += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="1.7" ry="1" fill="${k%3?'#FBF6E8':'#3A2E20'}" transform="rotate(${(a*57.3+90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
   if (w && /ciboulette/.test(w[0])) for (let k=0;k<34;k++){ const a = k/34*6.283; dots += `<circle cx="${60+Math.cos(a)*(50+(k%3))}" cy="${60+Math.sin(a)*(50+(k%3))}" r="1.3" fill="#2F6B1C"/>`; }
   $('#bDots').innerHTML = dots; $('#bDots').setAttribute('opacity', w && /sésamo/.test(w[0]) ? '1' : '.55');
+  const prot = bPicked(aProt), veg = bPicked(gi => !aProt(gi));
   const P = $('#bProt'), V = $('#bVeg'), V2 = $('#bVeg2');
-  P.classList.toggle('on', !!bSel.p); if (bSel.p) P.setAttribute('fill', PROT[bSel.p]);
-  V.classList.toggle('on', bSel.v.length > 0); if (bSel.v[0]) V.setAttribute('fill', VEG[bSel.v[0]]);
-  V2.classList.toggle('on', bSel.v.length > 1); if (bSel.v[1]) V2.setAttribute('fill', VEG[bSel.v[1]]);
-  const done = w && (bSel.p || bSel.v.length);
-  $('#bPrice').textContent = w ? fmt(ITEMS[w[1]].p) : 'desde $4.300';
-  $('#bDesc').textContent = (w || bSel.p || bSel.v.length) ? [w ? w[0] : 'Envoltura', bOpt()].join(' · ') : 'Elige envoltura y relleno. 10 piezas con queso crema.';
-  $('#bTot').textContent = w ? fmt(ITEMS[w[1]].p) : '—';
+  P.classList.toggle('on', prot.length > 0); if (prot[0]) P.setAttribute('fill', tint(PROT, prot[0], '#F2A27A'));
+  V.classList.toggle('on', veg.length > 0); if (veg[0]) V.setAttribute('fill', tint(VEG, veg[0], '#8DBF4E'));
+  const two = veg[1] || prot[1]; V2.classList.toggle('on', !!two); if (two) V2.setAttribute('fill', veg[1] ? tint(VEG, veg[1], '#F4CF4A') : tint(PROT, prot[1], '#F7A27E'));
+  const any = prot.length || veg.length, done = w && !badGroups(AOPTS, bSel.s).bad.length;
+  const px = w ? ITEMS[w[1]].p + bExtra() : 0;
+  $('#bPrice').textContent = w ? fmt(px) : `desde ${fmt(wFrom)}`;
+  $('#bDesc').textContent = (w || any) ? [w ? w[0] : 'Envoltura', bOpt() || 'elige el relleno'].join(' · ') : 'Elige envoltura y relleno. 10 piezas con queso crema.';
+  $('#bTot').textContent = w ? fmt(px) : '—';
   $('#bAdd').disabled = !done; $('#bAdd').style.opacity = done ? 1 : .55;
   bWrapItem = w ? w[1] : null;
 }
 let bWrapItem = null; paintRoll();
 $('#bAdd').onclick = () => {
-  if (!bWrapItem || (!bSel.p && !bSel.v.length)) { toast('Elige envoltura y al menos una proteína o un vegetal'); return; }
-  const i = ITEMS[bWrapItem], opt = bOpt();
-  const ex = cart.find(l => l.id === i.id && l.opt === opt && !l.note); if (ex) ex.q++; else cart.push({id:i.id, q:1, opt, note:''});
+  const chk = badGroups(AOPTS, bSel.s);
+  if (!bWrapItem || chk.bad.length) { chk.bad.forEach(gi => { const el = $('#bSteps').querySelector(`.bgrp[data-g="${gi}"]`); el.classList.remove('err'); void el.offsetWidth; el.classList.add('err'); });
+    toast(!bWrapItem ? 'Elige la envoltura' : chk.msg); return; }
+  const i = ITEMS[bWrapItem], opt = bOpt(), px = i.p + bExtra();
+  const ex = cart.find(l => l.id === i.id && l.opt === opt && !l.note); if (ex) ex.q++; else cart.push({id:i.id, q:1, opt, note:'', px});
   save(); flyToBar(i, $('#arma svg').getBoundingClientRect(), () => refresh(true)); toast(`${i.n} (${opt}) agregado`);
 };
 

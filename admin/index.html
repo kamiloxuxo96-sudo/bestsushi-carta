@@ -314,7 +314,8 @@ function optsHTML(){
       <div class="chips">${g.c.map((c,ci) => `<span class="chip">${esc(c)}<button type="button" data-oc-del="${gi}:${ci}" aria-label="Quitar ${esc(c)}">✕</button></span>`).join('') || '<small style="color:var(--muted)">Sin opciones todavía</small>'}</div>
       <div class="addc"><input data-oc-new="${gi}" placeholder="Agregar opción, ej: Salmón" aria-label="Nueva opción"><button type="button" class="press" data-oc-add="${gi}">Agregar</button></div>
       <div class="og-o"><label>Puede elegir <select data-og-n="${gi}">${[1,2,3,4,5].map(n => `<option${(g.n||1)===n?' selected':''}>${n}</option>`).join('')}</select></label>
-        <button type="button" class="tg press" data-og-req="${gi}" aria-pressed="${(g.min ?? 1) > 0}"><i></i>Obligatorio</button>
+        ${g.alt ? '' : `<button type="button" class="tg press" data-og-req="${gi}" aria-pressed="${(g.min ?? 1) > 0}"><i></i>Obligatorio</button>`}
+        ${gi > 0 ? `<button type="button" class="tg press" data-og-alt="${gi}" aria-pressed="${!!g.alt}"><i></i>Reemplaza a la proteína normal</button>` : ''}
         <label>+$ c/u <input data-og-x="${gi}" inputmode="numeric" value="${g.extra || ''}" placeholder="0"></label></div>
     </div>`).join('') + `<button type="button" class="addg press" data-og-add>+ Agregar grupo de opciones</button>`;
 }
@@ -429,10 +430,10 @@ function editHTML(r){
     <div class="fld"><label>Categoría</label><select data-f="cat">${cats().map(c => `<option${c===r.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
     <div class="fld"><label>Fotos</label><div class="gal" data-gal>${galHTML(r)}</div><small>La primera es la que se ve en la carta. Si hay varias, el cliente las desliza.</small></div>
     <div class="fld"><label>Opciones para elegir (proteínas, vegetales, salsas…)</label><div data-opts>${optsHTML()}</div>
-      <small>El cliente elige al tocar el producto. "+$ c/u" suma ese valor por cada opción elegida (ej. palta extra).</small></div>
+      <small>El cliente elige al tocar el producto. "+$ c/u" suma ese valor por cada opción elegida (ej. palta extra). "Reemplaza a la proteína normal": para proteínas especiales con costo. Si el cliente elige una de aquí, ya no está obligado a elegir la proteína normal; también puede llevar las dos.</small></div>
     <div class="row-btns">
       <button type="button" class="btn btn-blue press" data-saveedit>Guardar cambios</button>
-      ${yes(r.rdm) ? '' : '<button type="button" class="btn btn-line press" data-rdm>⭐ Roll del mes</button>'}
+      ${yes(r.rdm) || r.id === 'arma' ? '' : '<button type="button" class="btn btn-line press" data-rdm>⭐ Roll del mes</button>'}
       ${/^n/.test(String(r.id)) ? '<button type="button" class="btn btn-red press" data-del>Borrar</button>' : ''}
     </div>`;
 }
@@ -448,6 +449,7 @@ $('#list').addEventListener('click', async e => {
   if (b.matches('[data-oc-del]')) { const [gi,ci] = b.dataset.ocDel.split(':').map(Number); draft.opts[gi].c.splice(ci, 1); redrawO(); return; }
   if (b.matches('[data-oc-add]')) { const gi = +b.dataset.ocAdd, inp = card.querySelector(`[data-oc-new="${gi}"]`), v = inp.value.trim(); if (!v) { inp.focus(); return; }
     v.split(',').map(x => x.trim()).filter(Boolean).forEach(x => draft.opts[gi].c.push(x)); redrawO(); card.querySelector(`[data-oc-new="${gi}"]`).focus(); return; }
+  if (b.matches('[data-og-alt]')) { const g = draft.opts[+b.dataset.ogAlt]; g.alt = !g.alt; draft.optsDirty = true; redrawO(); return; }
   if (b.matches('[data-og-req]')) { const g = draft.opts[+b.dataset.ogReq]; g.min = (g.min ?? 1) > 0 ? 0 : 1; redrawO(); return; }
   if (b.matches('[data-pr-add]')) { draft.rolls.push(['', '', '']); redrawP(); return; }
   if (b.matches('[data-pr-del]')) { draft.rolls.splice(+b.dataset.prDel, 1); redrawP(); return; }
@@ -469,7 +471,7 @@ $('#list').addEventListener('click', async e => {
 });
 const k0 = o => Object.keys(o).length;
 function draftFields(){ if (!draft) return {}; const out = {};
-  if (draft.optsDirty) out.opc = draft.opts.length ? JSON.stringify(draft.opts.map(g => { const o = {k:g.k.trim(), c:g.c, n:g.n||1, min:g.min ?? 1}; if (g.extra) o.extra = g.extra; if (g.solo) o.solo = g.solo; return o; })) : '[]';
+  if (draft.optsDirty) out.opc = draft.opts.length ? JSON.stringify(draft.opts.map(g => { const o = {k:g.k.trim(), c:g.c, n:g.n||1, min:g.min ?? 1}; if (g.extra) o.extra = g.extra; if (g.solo) o.solo = g.solo; if (g.alt) o.alt = 1; return o; })) : '[]';
   if (draft.promoDirty) { out.rolls = JSON.stringify(draft.rolls.filter(l => String(l[1]).trim()).map(l => [String(l[0]).trim(), String(l[1]).trim(), String(l[2] || '').trim()]));
     out.big = String(draft.big).replace(/[^0-9]/g,''); out.tag = String(draft.tag).trim(); out.esp = draft.esp ? 'SI' : 'NO'; }
   return out; }

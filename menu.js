@@ -29,6 +29,8 @@ const OPTS = {
   handroll:[{k:'Agregar vegetal',n:2,min:0,extra:500,c:['Palta','Cebollín']}],
   sushidog:[{k:'Versión',c:['Acevichado de camarón','Pollo teriyaki']}],
   salsa:[{k:'Salsa',c:['Soya','Teriyaki']}],
+  // "Arma tu roll" (arriba de la carta): lo que se elige después de la envoltura. Gaspar lo cambia en el panel, producto "Arma tu roll".
+  arma:[{k:'Proteína',min:0,c:['Pollo','Camarón','Kanikama']},{k:'Vegetal',min:0,solo:2,c:['Palta','Palmito','Choclillo','Ciboulette']}],
   bebida1:[{k:'Sabor',c:['Coca-Cola','Sprite']}],
   bebida2:[{k:'Sabor',c:['Kem','Limón soda','Pepsi']}],
 };
@@ -83,6 +85,10 @@ const MENU = [
  ]},
  {id:'extras', name:['Ex','tras'], note:'', compact:true, items:[
   {id:'x1',n:'Salsa extra',p:500,o:'salsa'},
+ ]},
+ // No se muestra como producto: guarda las opciones de la sección "Arma tu roll" para poder cambiarlas desde el panel.
+ {id:'arma', name:['Arma tu ','roll'], note:'', items:[
+  {id:'arma',n:'Arma tu roll',p:0,o:'arma',d:'Opciones de la sección "Arma tu roll" de arriba de la carta. El precio es el de la envoltura que elija el cliente.'},
  ]},
  {id:'bebidas', name:['Bebi','das'], note:'En lata.', compact:true, items:[
   {id:'b1',n:'Coca-Cola o Sprite',p:1400,o:'bebida1'},{id:'b2',n:'Kem, Limón soda o Pepsi',p:1300,o:'bebida2'},
