@@ -84,7 +84,7 @@ img{max-width:100%;display:block}
 .pond .intro,.pond .top{position:relative;z-index:1}
 .pond .hint{max-width:720px;margin:14px auto 0;padding:0 16px;font-size:12px;font-weight:600;color:rgba(255,255,255,.6)}
 .feat{margin-top:-118px!important;position:relative;z-index:2}
-.feat{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:16px 16px 6px;max-width:720px;margin:0 auto;scroll-padding:0 16px}
+.feat{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:16px 16px 6px;max-width:720px;margin:0 auto;scroll-padding:0 16px}
 .feat::-webkit-scrollbar{display:none}
 .fcard{position:relative;flex:0 0 76%;max-width:300px;aspect-ratio:4/5;border:0;padding:0;border-radius:24px;overflow:hidden;scroll-snap-align:start;color:#fff;text-align:left;background:#1449B8 center/cover;box-shadow:0 14px 30px rgba(14,26,51,.18)}
 .fcard::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,52,0) 45%,rgba(6,20,52,.85) 100%)}
@@ -141,7 +141,7 @@ main{max-width:720px;margin:0 auto;padding:6px 0 140px}
 .item.compact .add{width:30px;height:30px;font-size:19px;right:4px;bottom:4px}
 
 /* promos: tarjetas horizontales */
-.promos{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 16px 8px;margin:0 -16px}
+.promos{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 16px 8px;margin:0 -16px;scroll-padding:0 16px;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .promos::-webkit-scrollbar{display:none}
 .promo{scroll-snap-align:start;flex:0 0 min(78vw,330px);border:0;text-align:left;border-radius:var(--r-lg);overflow:hidden;background:var(--blue);color:#fff;display:flex;flex-direction:column;position:relative}
 .promo .ph{height:150px;background:#1449B8 center/cover}
@@ -394,8 +394,10 @@ footer a{color:var(--blue-ink);font-weight:700;text-decoration:none}
 /* ---------- FONDO AZUL (opción B, pedido por Gaspar: que los cuadros se separen del fondo) ----------
    Solo cambia lo que está directo sobre el fondo de la página; las fichas y el carrito siguen claros. */
 /* el agua sigue por toda la página: el fondo va en html y los koi nadan detrás de todo */
-html{background-color:#1449B8;background-image:radial-gradient(130% 520px at 85% 0,#2E74EA 0,#1B5FD4 260px,rgba(27,95,212,0) 640px),linear-gradient(180deg,#1449B8 0,#1449B8 900px,#123FA3 2200px,#0F3285 100%)}
+/* mismo degradado de la carta de siempre, fijo detrás de la pantalla: se ve igual en cualquier parte de la página */
+html{background-color:#1449B8}
 body{background:transparent}
+body::before{content:'';position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-2;pointer-events:none;background:radial-gradient(120% 90% at 85% 0%,#2E74EA 0%,var(--blue) 45%,#1449B8 100%)}
 .pond{background:none}
 .tabs{background:rgba(18,64,165,.94);border-bottom-color:rgba(255,255,255,.14)}
 .tab{color:#C9D7F2}
@@ -762,7 +764,8 @@ const photoStyle = i => pics(i).length ? `background-image:url('${pic(pics(i)[0]
   let W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), running = true, ripples = [];
   function size(){ W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }   // el agua es toda la pantalla
   size(); addEventListener('resize', size);
-  const dim = () => { cv.style.opacity = scrollY > innerHeight * 0.6 ? .45 : 1; }; addEventListener('scroll', dim, {passive:true}); dim();
+  let lastScroll = 0, tick = 0;
+  const dim = () => { lastScroll = performance.now(); cv.style.opacity = scrollY > innerHeight * 0.6 ? .45 : 1; }; addEventListener('scroll', dim, {passive:true}); dim(); lastScroll = 0;
   const N = 16, SEG = 7;
   function makeKoi(s){ const k = {x:Math.random()*W, y:Math.random()*H*0.8, a:Math.random()*6.28, v:0.7+Math.random()*0.4, s, t:Math.random()*100, pts:[], flee:0};
     for (let i=0;i<N;i++) k.pts.push({x:k.x, y:k.y}); return k; }
@@ -810,6 +813,8 @@ const photoStyle = i => pics(i).length ? `background-image:url('${pic(pics(i)[0]
     [1,-1].forEach(sg => { ctx.beginPath(); ctx.arc(h.x + Math.cos(ha + sg*1.2)*5*k.s, h.y + Math.sin(ha + sg*1.2)*5*k.s, 1.1*k.s, 0, 6.28); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); });
   }
   function frame(){
+    // mientras el cliente desliza la página no se dibuja (así el scroll va fluido en el teléfono); bajo la portada, a media velocidad
+    if (!reduce && running && (performance.now() - lastScroll < 220 || (scrollY > innerHeight && (++tick & 1)))) { requestAnimationFrame(frame); return; }
     ctx.clearRect(0,0,W,H);
     ripples = ripples.filter(r => r.r < r.max);
     ripples.forEach(r => { r.r += 2.2; const a = 1 - r.r/r.max; ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.28); ctx.strokeStyle = `rgba(255,255,255,${0.5*a})`; ctx.lineWidth = 1.4; ctx.stroke();
@@ -875,7 +880,7 @@ renderMenu();
 /* aparecen al deslizar (una sola vez por elemento) */
 const rvIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); rvIO.unobserve(en.target); } }), {rootMargin:'0px 0px -8% 0px'}) : null;
 function reveal(){ if (!rvIO || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.querySelectorAll('.sec h2, .sec .list .item, .promos .promo, .extras').forEach((el,k) => { if (el.classList.contains('rv')) return;
+  document.querySelectorAll('.sec h2, .sec .list .item, .extras')   /* las tarjetas del carrusel no se animan: en iPhone hacían que el carrusel saltara */.forEach((el,k) => { if (el.classList.contains('rv')) return;
     const r = el.getBoundingClientRect(); if (r.top < innerHeight) return;   // lo que ya se ve no se anima
     el.classList.add('rv'); const sib = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
     el.style.transitionDelay = `${Math.min(sib,4)*60}ms`; rvIO.observe(el); }); }
