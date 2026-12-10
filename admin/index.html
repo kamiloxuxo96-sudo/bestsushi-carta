@@ -137,6 +137,8 @@ main{padding:14px 0 120px}
 .icon{width:38px;height:38px;border-radius:10px;border:0;background:#FEE4E2;color:#B42318;font-size:16px;font-weight:800;flex-shrink:0;display:grid;place-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 6px 6px 12px;font-weight:700;font-size:13.5px}
+#ofDias .chip{padding:7px 12px}
+#ofDias .chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .chip button{border:0;background:#EEF2F8;color:var(--muted);width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;padding:0;display:grid;place-items:center}
 .addc{display:flex;gap:6px;margin-top:8px}
 .addc input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:15px;background:#fff}
@@ -243,6 +245,35 @@ main{padding:14px 0 120px}
         </div>
         <div class="fld"><label for="aviso">Aviso para los clientes</label><textarea id="aviso" rows="2" placeholder="Ej: Hoy abrimos a las 18:00"></textarea><small>Sale arriba de la carta. Déjalo vacío para no mostrar nada.</small></div>
         <div class="row-btns"><button class="btn btn-blue press" type="button" id="saveHoy">Guardar</button></div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h2>Oferta del día</h2>
+        <p class="h">Rebaja los precios los días que elijas y muestra un aviso flotante en la carta.</p>
+        <button type="button" class="tg press" id="ofOn" aria-pressed="false"><i></i>Oferta activa</button>
+        <div class="fld"><label for="ofTxt">Texto del aviso</label><input id="ofTxt" maxlength="80" placeholder="Ej: Martes 10% off en rolls especiales"></div>
+        <div class="prow">
+          <div class="fld"><label for="ofPct">% de descuento</label><input id="ofPct" inputmode="numeric" placeholder="10"></div>
+          <div class="fld"><label for="ofCat">En</label><select id="ofCat"></select></div>
+        </div>
+        <div class="fld"><label>Días</label><div class="chips" id="ofDias"></div><small>Si no marcas ninguno, vale todos los días.</small></div>
+        <div class="row-btns"><button class="btn btn-blue press" type="button" id="saveOf">Guardar oferta</button></div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h2>Delivery</h2>
+        <p class="h">El cliente toca el mapa o usa su ubicación y la carta calcula el precio por camino desde el local.</p>
+        <div class="prow">
+          <div class="fld"><label for="dlBase">Mínimo $</label><input id="dlBase" inputmode="numeric" placeholder="1500"></div>
+          <div class="fld"><label for="dlKm">$ por km</label><input id="dlKm" inputmode="numeric" placeholder="500"></div>
+          <div class="fld"><label for="dlMax">Hasta km</label><input id="dlMax" inputmode="numeric" placeholder="30"></div>
+        </div>
+        <div class="fld"><label for="dlPos">Ubicación del local</label><input id="dlPos" placeholder="-34.6497, -71.8994"><small>En Google Maps mantén apretado el local, copia los dos números que salen arriba y pégalos aquí.</small></div>
+        <div class="row-btns"><button class="btn btn-blue press" type="button" id="saveDl">Guardar delivery</button></div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h2>Video de inicio</h2>
+        <p class="h">Sale en la pantalla de bienvenida de la carta. Pega un link de YouTube (puede ser no listado) o de un video .mp4. Déjalo vacío para no mostrar video.</p>
+        <div class="fld"><label for="vidUrl">Link del video</label><input id="vidUrl" placeholder="https://youtu.be/…"></div>
+        <div class="row-btns"><button class="btn btn-blue press" type="button" id="saveVid">Guardar video</button></div>
       </div>
     </section>
 
@@ -520,7 +551,45 @@ function fillHoy(){
   $('#hOpen').value = t ? f(t[1],t[2]) : (typeof HOURS !== 'undefined' ? HOURS.open : '17:00');
   $('#hClose').value = t ? f(t[3],t[4]) : (typeof HOURS !== 'undefined' ? HOURS.close : '22:30');
   $('#aviso').value = a ? (a.d || '') : '';
+  fillExtrasHoy();
 }
+/* oferta, delivery y video: filas de Ajustes con JSON / link */
+const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+function setAjuste(n, v){ const r = ajuste(n); if (r) r.d = v; else rows.unshift({cat:'Ajustes', n, d:v}); }
+function fillExtrasHoy(){
+  const o = parseJSON(String((ajuste('Oferta') || {}).d || '{}'), {}) || {};
+  $('#ofOn').setAttribute('aria-pressed', !!o.on); $('#ofTxt').value = o.txt || ''; $('#ofPct').value = o.pct || '';
+  $('#ofCat').innerHTML = '<option value="">Toda la carta</option>' + cats().filter(c => !norm(c).startsWith('ajuste') && !norm(c).startsWith('arma')).map(c => `<option${norm(c)===norm(o.cat||'')?' selected':''}>${esc(c)}</option>`).join('');
+  const ds = Array.isArray(o.dias) ? o.dias.map(Number) : [];
+  $('#ofDias').innerHTML = DIAS.map((d,k) => `<button type="button" class="chip press" data-dia="${k}" aria-pressed="${ds.includes(k)}">${d}</button>`).join('');
+  const d = parseJSON(String((ajuste('Delivery') || {}).d || '{}'), {}) || {};
+  $('#dlBase').value = d.base || 1500; $('#dlKm').value = d.km || 500; $('#dlMax').value = d.max || 30;
+  $('#dlPos').value = d.lat ? `${d.lat}, ${d.lng}` : '';
+  $('#vidUrl').value = (ajuste('Video') || {}).d || '';
+}
+$('#ofOn').onclick = () => $('#ofOn').setAttribute('aria-pressed', $('#ofOn').getAttribute('aria-pressed') !== 'true');
+$('#ofDias').onclick = e => { const b = e.target.closest('[data-dia]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+$('#saveOf').onclick = async () => {
+  const pct = parseInt($('#ofPct').value.replace(/[^0-9]/g,''), 10) || 0, on = $('#ofOn').getAttribute('aria-pressed') === 'true';
+  if (on && (pct < 1 || pct > 80)) { say('Escribe un descuento entre 1 y 80 %', 'err'); return; }
+  const dias = [...document.querySelectorAll('#ofDias [aria-pressed="true"]')].map(b => +b.dataset.dia);
+  setAjuste('Oferta', JSON.stringify({on, txt: $('#ofTxt').value.trim().slice(0,80), pct, cat: $('#ofCat').value, dias}));
+  await persist('Guardando oferta').catch(() => {});
+};
+$('#saveDl').onclick = async () => {
+  const n = id => parseInt($(id).value.replace(/[^0-9]/g,''), 10) || 0, base = n('#dlBase'), km = n('#dlKm'), max = n('#dlMax');
+  const m = $('#dlPos').value.match(/(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+  if (!base || !km || !max) { say('Completa mínimo, $ por km y hasta cuántos km', 'err'); return; }
+  if ($('#dlPos').value.trim() && !m) { say('La ubicación debe ser dos números, ej: -34.6497, -71.8994', 'err'); return; }
+  const o = {base, km, max}; if (m) { o.lat = +(+m[1]).toFixed(6); o.lng = +(+m[2]).toFixed(6); }
+  setAjuste('Delivery', JSON.stringify(o));
+  await persist('Guardando delivery').catch(() => {});
+};
+$('#saveVid').onclick = async () => {
+  const v = $('#vidUrl').value.trim();
+  if (v && !/^https:\/\//.test(v)) { say('El link debe empezar con https://', 'err'); return; }
+  setAjuste('Video', v); await persist('Guardando video').catch(() => {});
+};
 function setEstado(v){ document.querySelectorAll('#estado button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
 $('#estado').onclick = e => { const b = e.target.closest('button'); if (b) setEstado(b.dataset.v); };
 $('#saveHoy').onclick = async () => {

@@ -12,6 +12,11 @@ Cada commit a la rama `main` se publica solo en 1–2 minutos. No hay que tocar 
 - Si agregas un producto en `menu.js`, también aparecerá en el panel recién cuando Gaspar lo guarde; avísale.
 - **Pedidos:** cuando el cliente envía su pedido por WhatsApp, la carta lo guarda con `POST /api/pedido` (precios de la carta) y el mensaje lleva el link `bestsushi.cl/p/?k=…` para verificarlo (`p/index.html`). Gaspar los ve en la pestaña **Pedidos** del panel (estados nuevo → preparando → listo → entregado / cancelado). Se guardan por día en Blob, en una carpeta secreta (`PEDIDOS_SECRETO`, variable de entorno en Vercel) porque tienen nombres y direcciones de clientes.
 - **Arma tu roll:** sus pasos (después de la envoltura) son las opciones del producto `arma` ("Arma tu roll", en menu.js con `o:'arma'`). Gaspar los cambia en el panel como cualquier producto; ese producto nunca se muestra en la carta.
+- **Pantalla de inicio:** sale una vez por visita (sessionStorage `bs-inicio`), no si el link trae `#algo`. El video sale de la fila de Ajustes `Video` (link de YouTube o .mp4).
+- **Delivery con mapa:** fila de Ajustes `Delivery` = JSON `{base, km, max, lat, lng}` (mínimo $, $ por km, hasta cuántos km, ubicación del local). Precio = máx(mínimo, km por camino × $/km, redondeado a $500). Km por camino con router.project-osrm.org; si falla, línea recta × 1,3. Mapa Leaflet 1.9.4 desde unpkg, cargado solo al abrir. El delivery se suma al total, va como línea en el pedido guardado y en el WhatsApp con la ubicación.
+- **Cambios en promos:** al abrir una promo, el cliente agrega hasta 3 cambios de la tabla `Extras promociones` (qué cambio + en qué parte de la promo); se suman al precio y van en el texto de la línea.
+- **Oferta del día:** fila de Ajustes `Oferta` = JSON `{on, txt, pct, cat, dias}`; rebaja los precios de esa categoría (o toda la carta) los días marcados, muestra el precio tachado y un aviso flotante.
+- Todo esto se edita en el panel, pestaña **Hoy**.
 - No pongas la clave del panel en ningún archivo del repositorio.
 
 ## Archivos
@@ -35,6 +40,13 @@ Cada commit a la rama `main` se publica solo en 1–2 minutos. No hay que tocar 
 - Nombres en minúscula, sin tildes ni espacios, con guiones: `tiger-roll-salmon.jpg`.
 - En `menu.js` se escribe el nombre **sin** `.jpg`: `img:'tiger-roll-salmon'`. Si hay varias fotos del mismo roll (variaciones), usa `imgs:['tiger-roll','tiger-roll-2']`; el cliente las desliza.
 - Productos sin foto muestran el koi azul automáticamente.
+
+## Antes de subir (para no romper la carta)
+- Parte siempre de la versión actual de `main`, nunca de archivos viejos.
+- Prueba en un celular (o simulado, ej. iPhone SE de 320 px): la página no puede quedar más ancha que la pantalla; abre y cierra fichas seguido y sigue bajando; agrega algo al carrito y revisa el mensaje de WhatsApp.
+- Una fila de chips con `flex-wrap:nowrap` dentro de un grid/flex necesita `min-width:0` o columnas `minmax(0,1fr)`.
+- No toques `show()`/`hide()` sin mantener el chequeo `openSheet !== s`.
+- Cambios grandes primero en la rama `prueba` (Vercel crea un link de vista previa); recién cuando se probó en el teléfono, a `main`.
 
 ## Reglas
 - Responde y escribe en español.
