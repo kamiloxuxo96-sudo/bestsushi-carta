@@ -75,7 +75,7 @@ img{max-width:100%;display:block}
 .intro p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:36ch}
 /* ---------- ESTANQUE (firma de la página) ---------- */
 .pond{position:relative;background:radial-gradient(120% 90% at 85% 0%,#2E74EA 0%,var(--blue) 45%,#1449B8 100%);color:#fff;padding-bottom:132px;overflow:hidden;isolation:isolate;touch-action:pan-y}
-.pond canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#koiCanvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;transition:opacity 500ms ease}
 .pond .logo .mark{background:#fff}
 .pond .logo .mark .koi{background:var(--blue)}
 .pond .word{background:#fff}
@@ -393,16 +393,19 @@ footer a{color:var(--blue-ink);font-weight:700;text-decoration:none}
 
 /* ---------- FONDO AZUL (opción B, pedido por Gaspar: que los cuadros se separen del fondo) ----------
    Solo cambia lo que está directo sobre el fondo de la página; las fichas y el carrito siguen claros. */
-html,body{background:#0F2E70}
-body{background:linear-gradient(180deg,#1449B8 0,#0F2E70 520px,#0C2660 100%)}
-.tabs{background:rgba(12,38,96,.92);border-bottom-color:rgba(255,255,255,.12)}
+/* el agua sigue por toda la página: el fondo va en html y los koi nadan detrás de todo */
+html{background-color:#1449B8;background-image:radial-gradient(130% 520px at 85% 0,#2E74EA 0,#1B5FD4 260px,rgba(27,95,212,0) 640px),linear-gradient(180deg,#1449B8 0,#1449B8 900px,#123FA3 2200px,#0F3285 100%)}
+body{background:transparent}
+.pond{background:none}
+.tabs{background:rgba(18,64,165,.94);border-bottom-color:rgba(255,255,255,.14)}
 .tab{color:#C9D7F2}
 .tab[aria-current="true"]{background:#fff;color:var(--blue-ink)}
 .sec h2{color:#fff}
-.sec .note{color:#B9C9EA}
+.sec .note{color:#D3DFF6}
 .list,.extras,.build-card,.again-in{border-color:transparent;box-shadow:0 10px 26px rgba(4,14,40,.28)}
 .promo{box-shadow:0 10px 26px rgba(4,14,40,.35);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}
-footer{color:#B9C9EA}
+footer{color:#D3DFF6}
+footer .small{color:#B7C8EE}
 footer a{color:#fff}
 .bar{box-shadow:0 14px 36px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.28)}
 
@@ -416,16 +419,24 @@ footer a{color:#fff}
 .ini .mk{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 .ini .mk .koi{width:58px;height:41px;background:var(--blue)}
 .ini .wd{width:190px;height:37px;background:#fff;-webkit-mask:url('marca/bestsushi.png') center/contain no-repeat;mask:url('marca/bestsushi.png') center/contain no-repeat}
-.ini p.tg{margin:-4px 0 0;font-size:15px;color:#DCE6FA}
+.ini p.tg{margin:-2px 0 2px;font-weight:900;font-size:clamp(24px,7vw,34px);line-height:.98;letter-spacing:-.03em;text-transform:uppercase;color:#fff}
+.ini p.tg span{font-weight:300;display:block}
 .ini .vid{width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.1);box-shadow:0 14px 34px rgba(0,0,0,.3)}
 .ini .vid video,.ini .vid iframe{width:100%;height:100%;display:block;border:0;object-fit:cover}
 .ini .chips2{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.ini .chip2{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
-.ini .chip2 i{width:8px;height:8px;border-radius:50%;background:#22B061}
-.ini .chip2.closed i{background:#F59E0B}
-.ini .go{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;border:0;border-radius:999px;padding:16px 20px;font:inherit;font-weight:800;font-size:17px;background:#fff;color:var(--blue-ink);box-shadow:0 12px 28px rgba(0,0,0,.25)}
-.ini .go2{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,.4);border-radius:999px;padding:13px 18px;font:inherit;font-weight:700;font-size:15px;background:transparent;color:#fff}
-.ini small.ft{opacity:.7;font-size:12.5px}
+.ini .hoyinfo{width:100%;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.22);border-bottom:1px solid rgba(255,255,255,.22);margin-top:4px}
+.ini .hoyinfo > div{padding:12px 6px;text-align:left;min-width:0}
+.ini .hoyinfo > div + div{border-left:1px solid rgba(255,255,255,.22);padding-left:14px}
+.ini .hoyinfo small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#BFD0F2}
+.ini .hoyinfo b{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:800;margin-top:2px}
+.ini .hoyinfo b i{width:8px;height:8px;border-radius:50%;background:#3DDC84;flex-shrink:0}
+.ini .hoyinfo .closed b i{background:#FFB703}
+.ini .go{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-radius:14px;padding:17px 20px;font:inherit;font-weight:800;font-size:17px;background:#fff;color:var(--blue-ink);box-shadow:0 10px 24px rgba(4,14,40,.3)}
+.ini .go svg,.ini .go2 svg{width:20px;height:20px;flex-shrink:0}
+.ini .go2{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:700;font-size:15px;background:rgba(255,255,255,.1);color:#fff;text-align:left}
+.ini .go2 span{flex:1;min-width:0}
+.ini .go2 small{display:block;font-weight:600;font-size:12.5px;color:#BFD0F2;margin-top:1px}
+.ini small.ft{opacity:.75;font-size:12.5px}
 
 
 /* entrada: el koi aparece con ondas y lo demás sube de a uno */
@@ -507,17 +518,17 @@ document.addEventListener('DOMContentLoaded', function(){ var f = document.getEl
   <div class="ini">
     <span class="mk"><span class="koi" aria-hidden="true"></span></span>
     <span class="wd" role="img" aria-label="Bestsushi"></span>
-    <p class="tg">Sushi hecho en casa en Paredones</p>
+    <p class="tg">El mejor sushi <span>de Paredones</span></p>
     <div class="vid" id="iniVid" hidden></div>
-    <div class="chips2"><span class="chip2" id="iniStatus"><i></i><span id="iniStatusTxt">Mar a Dom · 17:00–22:30</span></span><span class="chip2">🛵 Retiro y delivery</span></div>
-    <button class="go press" type="button" id="iniGo" onclick="try{sessionStorage.setItem('bs-inicio','1')}catch(e){};document.documentElement.classList.remove('intro-on')">Ver la carta</button>
-    <button class="go2 press" type="button" id="iniDl">📍 ¿Cuánto me sale el delivery?</button>
-    <small class="ft">Pedidos por WhatsApp · @bestsushi.cl</small>
+    <div class="hoyinfo"><div id="iniStatus"><small>Hoy</small><b><i></i><span id="iniStatusTxt">Mar a Dom · 17:00–22:30</span></b></div><div><small>Pedidos</small><b>Retiro y delivery</b></div></div>
+    <button class="go press" type="button" id="iniGo" onclick="try{sessionStorage.setItem('bs-inicio','1')}catch(e){};document.documentElement.classList.remove('intro-on')">Ver la carta<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button class="go2 press" type="button" id="iniDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>¿Cuánto me sale el delivery?<small>Toca tu casa en el mapa y te decimos el precio</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <small class="ft">Pedidos por WhatsApp al +56 9 3741 5423</small>
   </div>
 </div>
 
-<div class="pond" id="pond">
 <canvas id="koiCanvas" aria-hidden="true"></canvas>
+<div class="pond" id="pond">
 <header class="top" id="top">
   <a class="logo" href="#top" aria-label="Bestsushi"><span class="mark"><span class="koi" aria-hidden="true"></span></span><span class="word" aria-hidden="true"></span></a>
   <div class="top-r"><span class="status" id="status"><i></i><span id="statusTxt">Mar a Dom · 17:00–22:30</span></span>
@@ -623,7 +634,7 @@ document.addEventListener('DOMContentLoaded', function(){ var f = document.getEl
     <div class="dl-map" id="dlMap"></div>
     <div class="dl-res" id="dlRes" hidden></div>
   </div>
-  <div class="sh-foot dl-row"><button class="btn btn-line press" type="button" id="dlGps">📍 Usar mi ubicación</button><button class="btn btn-blue press" type="button" id="dlOk" disabled style="opacity:.5">Listo</button></div>
+  <div class="sh-foot dl-row"><button class="btn btn-line press" type="button" id="dlGps">Usar mi ubicación</button><button class="btn btn-blue press" type="button" id="dlOk" disabled style="opacity:.5">Listo</button></div>
 </section>
 
 <div class="ofer" id="ofer" hidden><span id="oferTxt"></span><button type="button" id="oferX" aria-label="Cerrar oferta">✕</button></div>
@@ -749,8 +760,9 @@ const photoStyle = i => pics(i).length ? `background-image:url('${pic(pics(i)[0]
   const cv = document.getElementById('koiCanvas'), pond = document.getElementById('pond'), ctx = cv.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), running = true, ripples = [];
-  function size(){ const r = pond.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  function size(){ W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }   // el agua es toda la pantalla
   size(); addEventListener('resize', size);
+  const dim = () => { cv.style.opacity = scrollY > innerHeight * 0.6 ? .45 : 1; }; addEventListener('scroll', dim, {passive:true}); dim();
   const N = 16, SEG = 7;
   function makeKoi(s){ const k = {x:Math.random()*W, y:Math.random()*H*0.8, a:Math.random()*6.28, v:0.7+Math.random()*0.4, s, t:Math.random()*100, pts:[], flee:0};
     for (let i=0;i<N;i++) k.pts.push({x:k.x, y:k.y}); return k; }
@@ -806,17 +818,18 @@ const photoStyle = i => pics(i).length ? `background-image:url('${pic(pics(i)[0]
     if (running && !reduce) requestAnimationFrame(frame);
   }
   let lure = null;
-  const follow = (x0, y0) => { const r = pond.getBoundingClientRect(); lure = {x: x0 - r.left, y: y0 - r.top, t: performance.now()}; };
+  const follow = (x0, y0) => { lure = {x: x0, y: y0, t: performance.now()}; };
+  const onWater = t => !t.closest('a,button,input,select,textarea,label,.sheet,.list,.extras,.promo,.fcard,.build-card,.again-in,.aviso,.tabs,.bar,.ofer,#inicio');
   pond.addEventListener('touchmove', e => { const t = e.touches[0]; follow(t.clientX, t.clientY); }, {passive:true});
-  pond.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') follow(e.clientX, e.clientY); });
-  pond.addEventListener('pointerdown', e => {
-    if (e.target.closest('a,button')) return;
-    const r = pond.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') follow(e.clientX, e.clientY); }, {passive:true});
+  addEventListener('pointerdown', e => {
+    if (!onWater(e.target)) return;   // se puede tocar el agua en cualquier parte azul de la página
+    const x = e.clientX, y = e.clientY;
     ripples.push({x, y, r:2, max:120});
     kois.forEach(k => { const dx = k.x - x, dy = k.y - y; if (Math.hypot(dx,dy) < 220){ k.a = Math.atan2(dy, dx); k.flee = 1; } });
     if (reduce) frame();
   });
-  new IntersectionObserver(es => { const vis = es[0].isIntersecting; if (vis && !running){ running = true; if (!reduce) requestAnimationFrame(frame); } running = vis; }).observe(pond);
+  document.addEventListener('visibilitychange', () => { const vis = !document.hidden; if (vis && !running){ running = true; if (!reduce) requestAnimationFrame(frame); } running = vis; });
   // aparece con una gota inicial
   ripples.push({x: W*0.72, y: H*0.32, r:2, max:150});
   if (reduce){ for (let i=0;i<60;i++) kois.forEach(step); }
@@ -1079,7 +1092,7 @@ function renderCart(){
     <div class="fld" id="fName"><label for="fn">Tu nombre</label><input id="fn" autocomplete="name" value="${esc(form.name)}" placeholder="Ej: Camila"><span class="msg">Escribe tu nombre para saber de quién es el pedido.</span></div>
     ${form.mode==='delivery'?`<div class="fld" id="fAddr"><label for="fa">Dirección de entrega</label><input id="fa" autocomplete="street-address" value="${esc(form.addr)}" placeholder="Calle, número y referencia"><span class="msg">Escribe la dirección para el delivery.</span></div>`
       + (deliv ? `<div class="dl-box"><span>${deliv.px == null ? 'Delivery: fuera de la zona' : `Delivery (~${deliv.km.toLocaleString('es-CL')} km)`}</span>${deliv.px == null ? '' : `<b>${fmt(deliv.px)}</b>`}<button type="button" data-dl>Cambiar</button></div>`
-        : `<button type="button" class="btn btn-line press dl-calc" data-dl>📍 Calcular el delivery</button>`):''}
+        : `<button type="button" class="btn btn-line press dl-calc" data-dl>Calcular el delivery</button>`):''}
     <div class="grp"><h4>Pago</h4><div class="seg"><button type="button" data-pay="Transferencia" aria-pressed="${form.pay==='Transferencia'}">Transferencia</button><button type="button" data-pay="Efectivo" aria-pressed="${form.pay==='Efectivo'}">Efectivo</button></div></div>
     <div class="fld"><label for="fo">Comentario (opcional)</label><textarea id="fo" rows="2" placeholder="Ej: tocar el timbre, sin palillos">${esc(form.note)}</textarea></div>
     <div class="sum"><span>Total</span><b>${fmt(grand())}</b></div>
@@ -1331,7 +1344,7 @@ $('#partyBack').onclick = () => $('#party').classList.remove('on');
 
 let tt; function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 1800); }
 /* ---------- DELIVERY: mapa y precio (panel → Hoy → Delivery) ---------- */
-const DL = Object.assign({lat:-34.6497, lng:-71.8994, base:1500, km:500, max:30}, SETTINGS.deliv || {});
+const DL = Object.assign({lat:-34.647371, lng:-71.901021, base:1500, km:500, max:30}, SETTINGS.deliv || {});   // local: Bdo. O'Higgins, Paredones
 ['lat','lng','base','km','max'].forEach(k => DL[k] = Number(DL[k]) || 0);
 const dlPrice = km => km > DL.max ? null : Math.max(DL.base, Math.ceil(km * DL.km / 500) * 500);
 let dlMap = null, dlMe = null, dlPick = null, dlFrom = '';
@@ -1418,7 +1431,7 @@ $('#cartBody').addEventListener('click', e => { if (e.target.closest('[data-dl]'
 
 /* ---------- OFERTA FLOTANTE ---------- */
 if (OFERTA) { let off = false; try { off = sessionStorage.getItem('bs-ofer') === '1'; } catch(e) {}
-  if (!off) { $('#oferTxt').textContent = '🔥 ' + OFERTA.txt; $('#ofer').hidden = false;
+  if (!off) { $('#oferTxt').textContent = OFERTA.txt; $('#ofer').hidden = false;
     $('#oferTxt').onclick = () => { const c = OFERTA.cat && MENU.find(m => norm(m.name.join('')) === norm(OFERTA.cat)), sec = c && document.getElementById(c.id); if (sec) sec.scrollIntoView({behavior: 'smooth'}); };
     $('#oferX').onclick = () => { $('#ofer').hidden = true; try { sessionStorage.setItem('bs-ofer', '1'); } catch(e) {} }; } }
 
