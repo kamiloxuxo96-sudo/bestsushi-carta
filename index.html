@@ -427,6 +427,31 @@ footer a{color:#fff}
 .ini .go2{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,.4);border-radius:999px;padding:13px 18px;font:inherit;font-weight:700;font-size:15px;background:transparent;color:#fff}
 .ini small.ft{opacity:.7;font-size:12.5px}
 
+
+/* entrada: el koi aparece con ondas y lo demás sube de a uno */
+.ini > *{animation:iniUp 640ms cubic-bezier(.2,.8,.2,1) backwards}
+.ini > :nth-child(1){animation-name:iniPop;animation-duration:760ms}
+.ini > :nth-child(2){animation-delay:180ms}.ini > :nth-child(3){animation-delay:280ms}.ini > :nth-child(4){animation-delay:360ms}
+.ini > :nth-child(5){animation-delay:430ms}.ini > :nth-child(6){animation-delay:520ms}.ini > :nth-child(7){animation-delay:600ms}.ini > :nth-child(8){animation-delay:680ms}
+@keyframes iniUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes iniPop{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
+.ini .mk{position:relative}
+.ini .mk::before,.ini .mk::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,255,255,.55);animation:iniRing 2.4s ease-out 400ms infinite;pointer-events:none}
+.ini .mk::after{animation-delay:1.6s}
+@keyframes iniRing{from{transform:scale(1);opacity:.8}to{transform:scale(2.3);opacity:0}}
+.ini .mk .koi{animation:iniKoi 3.2s ease-in-out 800ms infinite}
+@keyframes iniKoi{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg) translateY(-2px)}}
+/* fondo: sésamo y mini rolls cayendo despacio (como los granos de café del ejemplo) */
+.fall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.ini{position:relative;z-index:1}
+.fall i{position:absolute;top:-40px;display:block;animation:fall linear infinite;opacity:.6}
+.fall .s{width:7px;height:12px;border-radius:50%;background:#F4EBD3}
+.fall .s.n{background:#1A1A1A}
+.fall .r{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#F08A5D 0 26%,#FFFDF7 27% 62%,#17241B 63% 100%)}
+.fall .p{width:4px;height:46px;border-radius:3px;background:linear-gradient(#E9D3A8,#C9A56B)}
+@keyframes fall{from{transform:translate3d(0,-60px,0) rotate(0)}to{transform:translate3d(var(--dx,20px),calc(100svh + 120px),0) rotate(var(--rot,320deg))}}
+@media (prefers-reduced-motion: reduce){.ini > *,.ini .mk::before,.ini .mk::after,.ini .mk .koi{animation:none!important}.fall{display:none}}
+
 /* ---------- DELIVERY CON MAPA ---------- */
 .dl-map{height:min(46svh,380px);border-radius:18px;overflow:hidden;background:#DCE6F6;margin:10px 0 0;position:relative;z-index:0;touch-action:none}
 .dl-map .leaflet-control-attribution{font-size:9px}
@@ -471,8 +496,14 @@ s.was{opacity:.6;font-weight:600;margin-right:6px;font-size:.85em}
 </head>
 <body>
 <script>/* la pantalla de inicio sale una vez por visita (no si el link trae #algo) */
-try { if (!sessionStorage.getItem('bs-inicio') && !location.hash) document.documentElement.classList.add('intro-on'); } catch(e) {}</script>
+try { if (!sessionStorage.getItem('bs-inicio') && !location.hash) document.documentElement.classList.add('intro-on'); } catch(e) {}
+document.addEventListener('DOMContentLoaded', function(){ var f = document.getElementById('fall'); if (!f || !document.documentElement.classList.contains('intro-on')) return;
+  var k = ['s','s','s','s n','s','r','p','s','s n','r','s','p','s','s','r','s n'], h = '';
+  for (var i = 0; i < k.length; i++) { var x = (i * 61 + 7) % 100, d = 9 + (i * 37 % 8), dl = -((i * 53) % 12), dx = ((i * 29) % 60) - 30, rot = 180 + (i * 97 % 360);
+    h += '<i class="' + k[i] + '" style="left:' + x + '%;animation-duration:' + d + 's;animation-delay:' + dl + 's;--dx:' + dx + 'px;--rot:' + rot + 'deg"></i>'; }
+  f.innerHTML = h; });</script>
 <div id="inicio" role="dialog" aria-modal="true" aria-label="Bienvenida">
+  <div class="fall" id="fall" aria-hidden="true"></div>
   <div class="ini">
     <span class="mk"><span class="koi" aria-hidden="true"></span></span>
     <span class="wd" role="img" aria-label="Bestsushi"></span>
