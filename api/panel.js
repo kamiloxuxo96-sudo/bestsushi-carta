@@ -1,5 +1,5 @@
 // POST /api/panel → acciones del panel de Gaspar. Protegido con la clave PANEL_CLAVE (variable de entorno en Vercel).
-import { leer, escribir, subirFoto, leerDia, cambiarDia } from './_almacen.js';
+import { leer, escribir, subirFoto, permisoVideo, leerDia, cambiarDia } from './_almacen.js';
 
 const CAMPOS = { cat: 80, n: 120, d: 3000, p: 12, ag: 4, ver: 4, rdm: 4, id: 40, foto: 3000, opc: 4000, rolls: 3000, big: 6, tag: 30, esp: 4 };
 const limpiar = rows => rows.slice(0, 500).map(r => {
@@ -38,6 +38,7 @@ export default async function handler(req, res) {
       if (buf.length > 3 * 1024 * 1024) throw new Error('La foto es muy pesada');
       return res.status(200).json({ ok: true, data: { url: await subirFoto(b.nombre, buf) } });
     }
+    if (b.accion === 'video') return res.status(200).json({ ok: true, data: await permisoVideo() });
     if (b.accion === 'pedidos') {   // pedidos de un día: {fecha:'AAAAMMDD'}
       if (!/^\d{8}$/.test(String(b.fecha))) throw new Error('Fecha inválida');
       const { data } = await leerDia(String(b.fecha));

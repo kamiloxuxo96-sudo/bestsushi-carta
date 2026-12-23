@@ -163,6 +163,11 @@ main{padding:14px 0 120px}
 .btn{border:0;border-radius:14px;padding:14px 18px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn-blue{background:var(--blue);color:#fff}
 .btn-line{background:var(--paper);color:var(--blue-ink);border:1.5px solid var(--line)}
+.vidpick{position:relative;overflow:hidden;display:inline-grid;place-items:center;text-align:center;cursor:pointer}
+.vidpick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.vidpick:focus-within{outline:3px solid #9CC0FF;outline-offset:2px}
+.vidpick.off{opacity:.55;pointer-events:none}
+.vidp{display:block;max-width:100%;max-height:340px;margin:12px auto 0;border-radius:14px;background:#0B1F4D}
 .btn-red{background:#FEE4E2;color:#B42318}
 .btn[disabled]{opacity:.5}
 .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -271,9 +276,17 @@ main{padding:14px 0 120px}
       </div>
       <div class="panel" style="margin-top:12px">
         <h2>Video de inicio</h2>
-        <p class="h">Sale en la pantalla de bienvenida de la carta. Pega un link de YouTube (puede ser no listado) o de un video .mp4. Déjalo vacío para no mostrar video.</p>
-        <div class="fld"><label for="vidUrl">Link del video</label><input id="vidUrl" placeholder="https://youtu.be/…"></div>
-        <div class="row-btns"><button class="btn btn-blue press" type="button" id="saveVid">Guardar video</button></div>
+        <p class="h">Sale en la pantalla de bienvenida de la carta, sin sonido y repitiéndose. Grábalo vertical para que ocupe toda la pantalla del celular. Se usan los primeros 15 segundos.</p>
+        <video class="vidp" id="vidPrev" muted loop playsinline controls hidden></video>
+        <p class="h" id="vidMsg" role="status" hidden></p>
+        <div class="row-btns" id="vidBtns">
+          <label class="btn btn-blue press vidpick" id="vidPick"><span id="vidPickT">Elegir video</span><input type="file" accept="video/*" id="vidFile" aria-label="Elegir video"></label>
+          <button class="btn btn-blue press" type="button" id="vidPub" hidden>Publicar video</button>
+          <button class="btn btn-line press" type="button" id="vidDel" hidden>Quitar video</button>
+        </div>
+        <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;font-size:13.5px">Usar un link de YouTube</summary>
+          <div class="fld"><label for="vidUrl">Link del video</label><input id="vidUrl" placeholder="https://youtu.be/…"></div>
+          <div class="row-btns"><button class="btn btn-line press" type="button" id="saveVid">Guardar link</button></div></details>
       </div>
     </section>
 
@@ -565,7 +578,7 @@ function fillExtrasHoy(){
   const d = parseJSON(String((ajuste('Delivery') || {}).d || '{}'), {}) || {};
   $('#dlBase').value = d.base || 1500; $('#dlKm').value = d.km || 500; $('#dlMax').value = d.max || 30;
   $('#dlPos').value = d.lat ? `${d.lat}, ${d.lng}` : '';
-  $('#vidUrl').value = (ajuste('Video') || {}).d || '';
+  paintVid();
 }
 $('#ofOn').onclick = () => $('#ofOn').setAttribute('aria-pressed', $('#ofOn').getAttribute('aria-pressed') !== 'true');
 $('#ofDias').onclick = e => { const b = e.target.closest('[data-dia]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
@@ -585,10 +598,80 @@ $('#saveDl').onclick = async () => {
   setAjuste('Delivery', JSON.stringify(o));
   await persist('Guardando delivery').catch(() => {});
 };
+/* ---------- video de inicio: se achica en el celular (720p, sin sonido, máx. 15 s) y se sube directo a Vercel Blob ---------- */
+const VID_MAX = 15; let vidNew = null, vidPrevUrl = '', vidBusy = false;
+const isYT = v => /youtu\.?be/.test(v);
+function vidShow(src){ const v = $('#vidPrev'); if (vidPrevUrl) { URL.revokeObjectURL(vidPrevUrl); vidPrevUrl = ''; }
+  if (!src) { v.pause(); v.removeAttribute('src'); v.load(); v.hidden = true; return; }
+  if (src.startsWith('blob:')) vidPrevUrl = src; v.src = src; v.hidden = false; v.play().catch(() => {}); }
+function vidSay(t){ $('#vidMsg').textContent = t || ''; $('#vidMsg').hidden = !t; }
+function paintVid(){ if (vidBusy || vidNew) return; const v = String((ajuste('Video') || {}).d || '');
+  $('#vidUrl').value = isYT(v) ? v : ''; vidShow(v && !isYT(v) ? v : ''); $('#vidPub').hidden = true;
+  $('#vidDel').hidden = !v; $('#vidDel').textContent = 'Quitar video'; $('#vidPickT').textContent = v ? 'Cambiar video' : 'Elegir video';
+  vidSay(isYT(v) ? 'Ahora sale un video de YouTube.' : v ? 'Este es el video que ven los clientes.' : ''); }
+function vidMime(){ if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
+  return ['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1'].find(m => MediaRecorder.isTypeSupported(m)) || ''; }
+async function shrinkVideo(file, onPct){
+  const mime = vidMime(), url = URL.createObjectURL(file), v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+  v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none'; document.body.appendChild(v);
+  let raf = 0, rec = null, timer = 0, onHide = null;
+  try {
+    await new Promise((ok, bad) => { v.onloadeddata = ok; v.onerror = () => bad(new Error('No pude leer ese video. Prueba con otro.')); timer = setTimeout(() => bad(new Error('El video no cargó. Prueba con otro.')), 20000); v.src = url; v.load(); });
+    clearTimeout(timer);
+    const w = v.videoWidth, h = v.videoHeight; if (!w || !h) throw new Error('No pude leer ese video. Prueba con otro.');
+    if (!mime) { if (file.type === 'video/mp4' && file.size <= 12 * 1048576) return file;
+      throw new Error('Este navegador no puede preparar el video. Actualízalo o prueba desde un iPhone, o usa un link de YouTube.'); }
+    const k = Math.min(1, 720 / Math.min(w, h), 1280 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k / 2) * 2; c.height = Math.round(h * k / 2) * 2;
+    const x = c.getContext('2d'); x.drawImage(v, 0, 0, c.width, c.height);
+    const end = isFinite(v.duration) && v.duration ? Math.min(VID_MAX, v.duration) : VID_MAX, parts = [];
+    rec = new MediaRecorder(c.captureStream(30), {mimeType: mime, videoBitsPerSecond: 2200000});
+    return await new Promise((ok, bad) => {
+      onHide = () => { if (document.hidden) bad(new Error('Se interrumpió porque saliste del panel. Elige el video de nuevo y deja la pantalla abierta.')); }; document.addEventListener('visibilitychange', onHide);
+      timer = setTimeout(() => bad(new Error('El video se demoró demasiado. Prueba con uno más corto.')), 90000);
+      rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      rec.onerror = () => bad(new Error('No se pudo preparar el video. Prueba con otro.'));
+      rec.onstop = () => { const b = new Blob(parts, {type: 'video/mp4'}); b.size > 1000 ? ok(b) : bad(new Error('No se pudo preparar el video. Prueba con otro.')); };
+      const stop = () => { cancelAnimationFrame(raf); v.pause(); if (rec.state !== 'inactive') rec.stop(); };
+      const draw = () => { if (v.ended || v.currentTime >= end) { stop(); return; } x.drawImage(v, 0, 0, c.width, c.height); onPct(Math.min(99, Math.round(v.currentTime / end * 100))); raf = requestAnimationFrame(draw); };
+      v.onended = stop;
+      v.play().then(() => { rec.start(500); draw(); }).catch(() => bad(new Error('El celular no dejó reproducir el video. Quita el modo de bajo consumo e intenta de nuevo.')));
+    });
+  } finally { clearTimeout(timer); cancelAnimationFrame(raf); if (onHide) document.removeEventListener('visibilitychange', onHide);
+    if (rec && rec.state !== 'inactive') { rec.onstop = null; rec.stop(); } v.pause(); v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url); }
+}
+function vidLock(on){ vidBusy = on; $('#vidPick').classList.toggle('off', on); $('#vidFile').disabled = on; ['#vidPub','#vidDel','#saveVid'].forEach(q => $(q).disabled = on); }
+$('#vidFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || vidBusy) return;
+  vidNew = null; vidLock(true); vidShow(''); $('#vidPub').hidden = true; $('#vidDel').hidden = true;
+  try { vidSay('Preparando el video… Deja esta pantalla abierta.');
+    vidNew = await shrinkVideo(f, n => vidSay(`Preparando el video… ${n}%. Deja esta pantalla abierta.`));
+    vidShow(URL.createObjectURL(vidNew)); vidSay('Así va a quedar. Si te gusta, toca Publicar video.');
+    $('#vidPub').hidden = false; $('#vidDel').hidden = false; $('#vidDel').textContent = 'Descartar'; $('#vidPickT').textContent = 'Elegir otro'; vidLock(false);
+  } catch(x) { vidNew = null; vidLock(false); paintVid(); vidSay(x.message); say(x.message, 'err'); }
+};
+$('#vidPub').onclick = async () => {
+  if (!vidNew || vidBusy) return; vidLock(true);
+  try { const url = await run('Subiendo video', async () => {
+      const {pathname, token} = await api('video'), {put} = await import('./subir.js');
+      const ac = new AbortController(); let t = 0, top = -1; const vivo = () => { clearTimeout(t); t = setTimeout(() => ac.abort(), 30000); }; vivo();   // sin avance en 30 s: se corta y avisa
+      let r; try { r = await put(pathname, vidNew, {access: 'public', token, contentType: 'video/mp4', abortSignal: ac.signal, onUploadProgress: p => { if (p.loaded > top) { top = p.loaded; vivo(); } if (vidBusy) vidSay(`Subiendo… ${Math.round(p.percentage)}%`); }}); }
+      catch(x) { throw new Error('No se pudo subir el video. Revisa el internet e intenta de nuevo.'); } finally { clearTimeout(t); }
+      return r.url; });
+    const old = (ajuste('Video') || {}).d || ''; setAjuste('Video', url);
+    try { await persist('Guardando video'); } catch(x) { setAjuste('Video', old); throw x; }
+    vidNew = null; vidLock(false); paintVid();
+  } catch(x) { vidLock(false); vidSay(x.message + ' Tu video sigue aquí: toca Publicar video otra vez.'); }
+};
+$('#vidDel').onclick = async () => {
+  if (vidNew) { vidNew = null; paintVid(); return; }
+  if (!confirm('¿Quitar el video de la pantalla de inicio?')) return;
+  const old = (ajuste('Video') || {}).d || ''; setAjuste('Video', ''); try { await persist('Quitando video'); } catch(x) { setAjuste('Video', old); } paintVid();
+};
 $('#saveVid').onclick = async () => {
   const v = $('#vidUrl').value.trim();
-  if (v && !/^https:\/\//.test(v)) { say('El link debe empezar con https://', 'err'); return; }
-  setAjuste('Video', v); await persist('Guardando video').catch(() => {});
+  if (!/^https:\/\//.test(v)) { say('El link debe empezar con https://', 'err'); return; }
+  const old = (ajuste('Video') || {}).d || ''; vidNew = null; setAjuste('Video', v); try { await persist('Guardando video'); } catch(x) { setAjuste('Video', old); } paintVid();
 };
 function setEstado(v){ document.querySelectorAll('#estado button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
 $('#estado').onclick = e => { const b = e.target.closest('button'); if (b) setEstado(b.dataset.v); };

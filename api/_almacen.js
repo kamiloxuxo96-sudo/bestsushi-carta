@@ -1,5 +1,6 @@
 // Dónde se guarda lo que Gaspar cambia en el panel: un archivo JSON en Vercel Blob.
 import { get, put } from '@vercel/blob';
+import { generateClientTokenFromReadWriteToken } from '@vercel/blob/client';
 
 export const DOC = 'carta/carta.json';
 
@@ -20,6 +21,16 @@ export async function subirFoto(nombre, buf) {
   const slug = String(nombre || 'foto').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'foto';
   const r = await put(`fotos/${slug}.jpg`, buf, { access: 'public', contentType: 'image/jpeg', addRandomSuffix: true });
   return r.url;
+}
+
+// permiso de 10 minutos para que el panel suba UN video directo a Blob (no pasa por la función, que acepta máx. 4,5 MB)
+export async function permisoVideo() {
+  const pathname = `videos/inicio-${Date.now()}.mp4`;
+  const token = await generateClientTokenFromReadWriteToken({
+    pathname, allowedContentTypes: ['video/mp4'], maximumSizeInBytes: 20 * 1024 * 1024,
+    validUntil: Date.now() + 10 * 60 * 1000, addRandomSuffix: true, allowOverwrite: false,
+  });
+  return { pathname, token };
 }
 
 /* ---------- pedidos ----------
