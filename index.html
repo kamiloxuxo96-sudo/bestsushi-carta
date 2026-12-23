@@ -465,16 +465,28 @@ footer .redes .sq{color:var(--blue-ink);background:#fff;border-color:var(--line,
 @media (prefers-reduced-motion: reduce){.ini > *,.ini .mk::before,.ini .mk::after,.ini .mk .koi{animation:none!important}.fall{display:none}}
 
 /* ---------- DELIVERY CON MAPA ---------- */
-.dl-map{height:min(46svh,380px);border-radius:18px;overflow:hidden;background:#DCE6F6;margin:10px 0 0;position:relative;z-index:0;touch-action:none}
+.dl-map{height:clamp(230px,calc(100svh - 290px),440px);border-radius:22px;overflow:hidden;background:#EDF2FB;margin:10px 0 0;position:relative;z-index:0;touch-action:none}
+.dl-map .leaflet-tile-pane{filter:saturate(.45) brightness(1.05)}
+#dlH{font-size:clamp(15px,4.5vw,20px);white-space:nowrap;padding-right:44px}
+.dl-ov{position:absolute;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
 .dl-map .leaflet-control-attribution{font-size:9px}
-.dl-pin{width:34px;height:34px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);display:grid;place-items:center}
-.dl-pin .koi{width:22px;height:15px}
-.dl-me{display:block;width:18px;height:18px;border-radius:50%;background:#E8463A;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.dl-ring{background:rgba(255,255,255,.92);border:0;border-radius:999px;padding:2px 7px;font-weight:800;font-size:11px;color:var(--blue-ink);box-shadow:none}
-.dl-ring::before{display:none}
-.dl-res{margin-top:12px;background:var(--paper);border-radius:16px;padding:12px 14px;font-size:14px}
-.dl-res b{font-size:20px;color:var(--blue-ink)}
-.dl-res small{display:block;color:var(--muted);margin-top:3px}
+.dl-pin{width:42px;height:42px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);display:grid;place-items:center}
+.dl-pin .koi{width:26px;height:18px}
+.dl-me{display:block;width:36px;height:48px;transform:translateY(-24px);filter:drop-shadow(0 4px 5px rgba(10,30,80,.35));animation:dlCae 420ms cubic-bezier(.2,.9,.3,1.2)}
+.dl-me svg{width:100%;height:100%;display:block}
+@keyframes dlCae{from{opacity:0;transform:translateY(-54px)}to{opacity:1;transform:translateY(-24px)}}
+.dl-km{display:inline-block;background:#fff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12.5px;color:var(--blue-ink);box-shadow:0 2px 6px rgba(10,30,80,.22)}
+.dl-ring{display:inline-block;background:#fff;border-radius:999px;padding:3px 10px;font-weight:800;font-size:12px;color:var(--blue-ink);box-shadow:0 2px 6px rgba(10,30,80,.18)}
+.dl-ring.uno{background:var(--blue);color:#fff}
+/* precio sobre el mapa; deja libre la franja de abajo porque ahí va el logo de Google, que no se puede tapar */
+.dl-res{position:relative;z-index:2;margin:-96px 10px 26px;height:70px;background:linear-gradient(135deg,#1B5FD4,#123FA3);color:#fff;border-radius:18px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:600;box-shadow:0 8px 20px rgba(10,30,80,.28)}
+.dl-res[hidden]{display:none}
+.dl-res b{display:block;font-size:14.5px;white-space:nowrap}
+.dl-res b.px{font-size:32px;line-height:1;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.dl-res small{display:block;color:rgba(255,255,255,.85);font-size:12.5px;line-height:1.35;margin-top:2px;font-weight:500}
+#dl .sh-foot .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
+@media (max-width:359px){#dlH{letter-spacing:-.045em}.dl-res{padding:0 13px}.dl-res b{font-size:13px}.dl-res b.px{font-size:23px}.dl-res small{font-size:11.5px}#dl .sh-foot .btn{font-size:14px}}
+@media (prefers-reduced-motion: reduce){.dl-me{animation:none}}
 .dl-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .dl-row .btn{flex:1 1 140px;justify-content:center}
 .dl-box{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:13.5px}
@@ -622,11 +634,11 @@ document.addEventListener('DOMContentLoaded', function(){ var f = document.getEl
   <button class="close press" type="button" data-close aria-label="Cerrar">✕</button>
   <div class="grab"></div>
   <div class="sh-scroll"><h3 class="c-h" id="dlH">¿Cuánto me sale el delivery?</h3>
-    <p class="small" style="margin:0" id="dlInfo">Toca el mapa donde vives o usa tu ubicación.</p>
+    <p class="small" style="margin:0" id="dlInfo">Toca tu casa en el mapa o usa tu ubicación.</p>
     <div class="dl-map" id="dlMap"></div>
     <div class="dl-res" id="dlRes" hidden></div>
   </div>
-  <div class="sh-foot dl-row"><button class="btn btn-line press" type="button" id="dlGps">Usar mi ubicación</button><button class="btn btn-blue press" type="button" id="dlOk" disabled style="opacity:.5">Listo</button></div>
+  <div class="sh-foot dl-row"><button class="btn btn-line press" type="button" id="dlGps">Mi ubicación</button><button class="btn btn-blue press" type="button" id="dlOk" disabled style="opacity:.5">Listo</button></div>
 </section>
 
 <div class="ofer" id="ofer" hidden><span id="oferTxt"></span><button type="button" id="oferX" aria-label="Cerrar oferta">✕</button></div>
@@ -1453,7 +1465,7 @@ let tt; function toast(t){ const el = $('#toast'); el.textContent = t; el.classL
 const DL = Object.assign({lat:-34.647371, lng:-71.901021, base:1500, km:500, max:30}, SETTINGS.deliv || {});   // local: Bdo. O'Higgins, Paredones
 ['lat','lng','base','km','max'].forEach(k => DL[k] = Number(DL[k]) || 0);
 const dlPrice = km => km > DL.max ? null : Math.max(DL.base, Math.ceil(km * DL.km / 500) * 500);
-let dlMap = null, dlMe = null, dlPick = null, dlFrom = '';
+let dlMap = null, dlPick = null, dlFrom = '';   // dlMap: {mostrar, casa} de Google o del mapa gratis
 const haversine = (a,b,c,d) => { const r = x => x*Math.PI/180, h = Math.sin(r(c-a)/2)**2 + Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2; return 2*6371*Math.asin(Math.sqrt(h)); };
 function loadLeaflet(){
   if (window.L && window.L.map) return Promise.resolve(); if (loadLeaflet.p) return loadLeaflet.p;
@@ -1462,51 +1474,97 @@ function loadLeaflet(){
     const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = ok; js.onerror = () => { loadLeaflet.p = null; bad(); }; document.head.appendChild(js); });
   return loadLeaflet.p;
 }
-async function roadKm(lat, lng){   // km por camino (servicio gratuito); si no responde, línea recta x 1,3
+async function roadKm(lat, lng){   // km por camino y el trazado (servicio gratuito); si no responde, línea recta x 1,3
   const ctl = 'AbortController' in window ? new AbortController() : null, t = setTimeout(() => ctl && ctl.abort(), 5000);
-  try { const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${DL.lng},${DL.lat};${lng},${lat}?overview=false`, ctl ? {signal: ctl.signal} : {});
-    const j = await r.json(); clearTimeout(t); if (j && j.routes && j.routes[0]) return {km: j.routes[0].distance / 1000, road: true}; } catch(e) {}
-  clearTimeout(t); return {km: haversine(DL.lat, DL.lng, lat, lng) * 1.3, road: false};
+  try { const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${DL.lng},${DL.lat};${lng},${lat}?overview=full&geometries=geojson`, ctl ? {signal: ctl.signal} : {});
+    const j = await r.json(), x = j && j.routes && j.routes[0]; clearTimeout(t);
+    if (x) return {km: x.distance / 1000, road: true, ruta: ((x.geometry || {}).coordinates || []).map(c => [c[1], c[0]])}; } catch(e) {}
+  clearTimeout(t); return {km: haversine(DL.lat, DL.lng, lat, lng) * 1.3, road: false, ruta: []};
+}
+/* lo que se dibuja en el mapa, igual para Google y para el gratis */
+const PIN_LOCAL = '<span class="dl-pin"><span class="koi"></span></span>';
+const PIN_CASA = '<span class="dl-me"><svg viewBox="0 0 36 48" aria-hidden="true"><path d="M18 47C13 37 1.5 30 1.5 17.5a16.5 16.5 0 0 1 33 0C34.5 30 23 37 18 47z" fill="#E8463A" stroke="#fff" stroke-width="2.5"/><path d="M9.5 18L18 10.5 26.5 18M12 16.5V25h12v-8.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+// zonas: [radio en km en línea recta (≈ km por camino / 1,3), precio]
+const dlZonas = () => { const r0 = DL.km ? DL.base / DL.km : 0; return [r0, 8, 15, 25].filter((k,j) => k > 0 && k <= DL.max && (j === 0 || k > r0 + 2)).map(k => [k / 1.3, dlPrice(k)]); };
+const mitad = ruta => ruta[Math.floor(ruta.length / 2)];
+const kmTxt = km => km.toLocaleString('es-CL') + ' km';
+
+/* Google Maps: se usa si hay clave en Vercel (GOOGLE_MAPS_KEY, la entrega /api/mapa). Si falta o Google la rechaza, sale el mapa gratis. */
+const ESTILO = [{elementType:'geometry',stylers:[{color:'#EDF2FB'}]},{elementType:'labels.icon',stylers:[{visibility:'off'}]},{elementType:'labels.text.fill',stylers:[{color:'#4A628F'}]},{elementType:'labels.text.stroke',stylers:[{color:'#FFFFFF'}]},
+  {featureType:'poi',stylers:[{visibility:'off'}]},{featureType:'transit',stylers:[{visibility:'off'}]},{featureType:'landscape.natural.landcover',elementType:'geometry',stylers:[{color:'#E3ECEA'}]},
+  {featureType:'road',elementType:'geometry.fill',stylers:[{color:'#FFFFFF'}]},{featureType:'road',elementType:'geometry.stroke',stylers:[{color:'#D3DEF1'}]},{featureType:'road.highway',elementType:'geometry.fill',stylers:[{color:'#FFFFFF'}]},{featureType:'road.highway',elementType:'geometry.stroke',stylers:[{color:'#B9CBEA'}]},
+  {featureType:'water',elementType:'geometry',stylers:[{color:'#BFD5F6'}]},{featureType:'water',elementType:'labels.text.fill',stylers:[{color:'#5F86C6'}]},{featureType:'administrative.locality',elementType:'labels.text.fill',stylers:[{color:'#123FA3'}]}];
+let gMal = false;
+function loadGoogle(){
+  if (gMal) return Promise.reject(); if (loadGoogle.p) return loadGoogle.p;
+  return loadGoogle.p = fetch('/api/mapa').then(r => r.json()).then(d => new Promise((ok, bad) => {
+    if (!d || !d.key) return bad();
+    window.gm_authFailure = () => { gMal = true; bad(); if (dlMap && dlMap.google) { dlMap = null; mapaGratis(); } };   // clave mala, sin permiso o sin cuenta de cobro
+    window.bsMapa = ok; const js = document.createElement('script'); js.onerror = bad;
+    js.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(d.key)}&v=weekly&language=es&region=CL&loading=async&callback=bsMapa`;
+    document.head.appendChild(js); setTimeout(bad, 9000);
+  })).catch(() => { gMal = true; throw new Error('sin Google'); });
+}
+function mapaGoogle(){
+  const g = google.maps, local = {lat: DL.lat, lng: DL.lng}, box = $('#dlMap'); box.innerHTML = '';
+  const m = new g.Map(box, {center: local, zoom: 10, styles: ESTILO, disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', clickableIcons: false, backgroundColor: '#EDF2FB'});
+  const poner = (lat, lng, html) => { const o = new g.OverlayView(); let el;   // dibujo propio pegado a un punto
+    o.onAdd = () => { el = document.createElement('div'); el.className = 'dl-ov'; el.innerHTML = html; o.getPanes().floatPane.appendChild(el); };
+    o.draw = () => { const p = o.getProjection().fromLatLngToDivPixel(new g.LatLng(lat, lng)); if (p && el) { el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } };
+    o.onRemove = () => { if (el) el.remove(); }; o.setMap(m); return {quitar: () => o.setMap(null)}; };
+  const linea = (ruta, color, peso, op) => { const l = new g.Polyline({path: ruta.map(c => ({lat: c[0], lng: c[1]})), strokeColor: color, strokeWeight: peso, strokeOpacity: op, clickable: false, map: m}); return {quitar: () => l.setMap(null)}; };
+  dlZonas().forEach(([r]) => new g.Circle({center: local, radius: r * 1000, strokeColor: '#1B5FD4', strokeOpacity: .25, strokeWeight: 1, fillColor: '#1B5FD4', fillOpacity: .06, clickable: false, map: m}));
+  m.addListener('click', e => pickAt(e.latLng.lat(), e.latLng.lng(), 'mapa'));
+  return armar({google: true, poner, linea, medir: () => {}, encuadrar: (pts, pad) => { const b = new g.LatLngBounds(); pts.forEach(p => b.extend({lat: p[0], lng: p[1]})); m.fitBounds(b, pad); }});
+}
+function mapaLeaflet(){
+  const box = $('#dlMap'); box.innerHTML = ''; const caja = document.createElement('div'); caja.style.cssText = 'position:absolute;inset:0'; box.appendChild(caja);
+  const m = L.map(caja).setView([DL.lat, DL.lng], 10);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap'}).addTo(m);
+  const poner = (lat, lng, html) => { const k = L.marker([lat, lng], {icon: L.divIcon({className: '', html: `<span class="dl-ov">${html}</span>`, iconSize: [0,0]}), interactive: false}).addTo(m); return {quitar: () => k.remove()}; };
+  const linea = (ruta, color, peso, op) => { const l = L.polyline(ruta, {color, weight: peso, opacity: op, interactive: false}).addTo(m); return {quitar: () => l.remove()}; };
+  dlZonas().forEach(([r]) => L.circle([DL.lat, DL.lng], {radius: r * 1000, color: '#1B5FD4', opacity: .25, weight: 1, fillColor: '#1B5FD4', fillOpacity: .08, interactive: false}).addTo(m));
+  m.on('click', e => pickAt(e.latlng.lat, e.latlng.lng, 'mapa'));
+  return armar({poner, linea, medir: () => m.invalidateSize(), encuadrar: (pts, p) => m.fitBounds(pts, {paddingTopLeft: [p.left, p.top], paddingBottomRight: [p.right, p.bottom], maxZoom: 16})});
+}
+function armar(m){   // zonas con precio, local, casa y ruta sobre cualquiera de los dos mapas
+  const z = dlZonas(), rot = z.map(([r, px], i) => m.poner(DL.lat + r / 111.2, DL.lng, `<span class="dl-ring${i ? '' : ' uno'}">${fmt(px)}</span>`)); let casa = [];
+  m.poner(DL.lat, DL.lng, PIN_LOCAL);
+  const lejos = (z[Math.min(1, z.length - 1)] || [8])[0] * 1.25;
+  m.mostrar = () => { m.medir(); if (!casa.length) m.encuadrar([[DL.lat + lejos/111.2, DL.lng], [DL.lat - lejos/111.2, DL.lng], [DL.lat, DL.lng - lejos/91.5], [DL.lat, DL.lng + lejos/91.5]], {top: 12, right: 12, bottom: 12, left: 12}); };
+  m.casa = (lat, lng, ruta, km) => { casa.forEach(x => x.quitar()); casa = []; rot.splice(0).forEach(x => x.quitar());
+    if (ruta && ruta.length > 1) { casa.push(m.linea(ruta, '#FFFFFF', 9, .9), m.linea(ruta, '#1B5FD4', 5, 1)); if (km > .4) { const c = mitad(ruta); casa.push(m.poner(c[0], c[1], `<span class="dl-km">${kmTxt(km)}</span>`)); } }
+    casa.push(m.poner(lat, lng, PIN_CASA));
+    m.encuadrar([[DL.lat, DL.lng], [lat, lng], ...(ruta || [])], {top: 62, right: 34, bottom: 108, left: 34}); };
+  return m;
+}
+const casaPick = () => { if (dlMap && dlPick && dlPick.lat) dlMap.casa(dlPick.lat, dlPick.lng, dlPick.ruta, dlPick.km); };
+const listoMapa = m => { dlMap = m; dlMap.mostrar(); casaPick(); };
+function mapaGratis(){
+  return loadLeaflet().then(() => { if (!dlMap) listoMapa(mapaLeaflet()); })
+    .catch(() => { $('#dlMap').innerHTML = '<p class="small" style="padding:14px">No se pudo cargar el mapa. Usa el botón "Mi ubicación".</p>'; });
 }
 function openDl(from){
   dlFrom = from || ''; dlPick = deliv; show($('#dl')); paintDl();
   $('#dlOk').textContent = dlFrom === 'cart' ? 'Usar este delivery' : 'Listo';
-  loadLeaflet().then(() => setTimeout(initMap, 80))
-    .catch(() => { $('#dlMap').innerHTML = '<p class="small" style="padding:14px">No se pudo cargar el mapa. Usa el botón "Usar mi ubicación".</p>'; });
+  if (dlMap) { setTimeout(() => { dlMap.mostrar(); casaPick(); }, 80); return; }
+  loadGoogle().then(() => { if (!dlMap) listoMapa(mapaGoogle()); }).catch(mapaGratis);
 }
-function initMap(){
-  if (!dlMap){
-    dlMap = L.map('dlMap').setView([DL.lat, DL.lng], 10);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap'}).addTo(dlMap);
-    L.marker([DL.lat, DL.lng], {icon: L.divIcon({className: '', html: '<span class="dl-pin"><span class="koi"></span></span>', iconSize: [34,34], iconAnchor: [17,17]}), interactive: false}).addTo(dlMap);
-    const r0 = DL.base / DL.km;   // hasta dónde cobra el mínimo
-    [r0, 6, 10, 15, 20, 25].filter((k,j) => k <= DL.max && (j === 0 || k > r0 + 1)).forEach(k => {
-      L.circle([DL.lat, DL.lng], {radius: k*1000, color: '#1B5FD4', weight: 1.5, fillOpacity: k === r0 ? .12 : 0, dashArray: k === r0 ? null : '5 6', interactive: false}).addTo(dlMap);
-      L.marker([DL.lat + k/111.2, DL.lng], {icon: L.divIcon({className: '', html: `<span class="dl-ring">${fmt(dlPrice(k))}</span>`, iconSize: [60,18], iconAnchor: [30,9]}), interactive: false}).addTo(dlMap);
-    });
-    dlMap.on('click', e => pickAt(e.latlng.lat, e.latlng.lng, 'mapa'));
-  }
-  dlMap.invalidateSize();
-  if (dlPick && dlPick.lat) setMe(dlPick.lat, dlPick.lng);
-}
-function setMe(lat, lng){
-  if (!dlMap) return;
-  if (dlMe) dlMe.setLatLng([lat, lng]); else dlMe = L.marker([lat, lng], {icon: L.divIcon({className: '', html: '<span class="dl-me"></span>', iconSize: [18,18], iconAnchor: [9,9]}), interactive: false}).addTo(dlMap);
-  dlMap.fitBounds(L.latLngBounds([[DL.lat, DL.lng], [lat, lng]]).pad(0.35), {maxZoom: 14});
-}
+let dlTurno = 0;
 async function pickAt(lat, lng, how){
-  const res = $('#dlRes'); res.hidden = false; res.textContent = 'Calculando…'; setMe(lat, lng);
-  const r = await roadKm(lat, lng), km = Math.round(r.km * 10) / 10;
-  dlPick = {lat: +lat.toFixed(5), lng: +lng.toFixed(5), km, px: dlPrice(km), road: r.road, how}; paintDl();
+  const yo = ++dlTurno, res = $('#dlRes'); res.hidden = false; res.textContent = 'Calculando…'; if (dlMap) dlMap.casa(lat, lng);
+  const r = await roadKm(lat, lng), km = Math.round(r.km * 10) / 10; if (yo !== dlTurno) return;   // tocó otro punto mientras calculaba
+  dlPick = {lat: +lat.toFixed(5), lng: +lng.toFixed(5), km, px: dlPrice(km), road: r.road, ruta: r.ruta, how}; casaPick(); paintDl(true);
 }
-function paintDl(){
+function paintDl(anima){
   const res = $('#dlRes'), ok = $('#dlOk');
   ok.disabled = !dlPick; ok.style.opacity = dlPick ? 1 : .5;
   if (!dlPick) { res.hidden = true; return; }
-  res.hidden = false; const kmT = dlPick.km.toLocaleString('es-CL');
-  res.innerHTML = dlPick.px == null
-    ? `<b>Fuera de la zona</b><small>Estás a unos ${kmT} km. Escríbenos por WhatsApp y vemos si llegamos.</small>`
-    : `Delivery a unos ${kmT} km${dlPick.road ? ' por camino' : ''}<br><b>${fmt(dlPick.px)}</b><small>${dlPick.px === DL.base ? `Zona cercana: ${fmt(DL.base)} fijo.` : `${fmt(DL.km)} por km, mínimo ${fmt(DL.base)}.`} Precio referencial: lo confirmamos por WhatsApp.</small>`;
+  res.hidden = false; const kmT = kmTxt(dlPick.km), px = dlPick.px;
+  if (px == null) { res.innerHTML = `<div><b>Fuera de la zona</b><small>Estás a unos ${kmT}. Escríbenos y vemos si llegamos.</small></div>`; return; }
+  res.innerHTML = `<div><b>Delivery a tu casa</b><small>${kmT}${dlPick.road ? ' por camino' : ' aprox.'}<br>Precio referencial</small></div><b class="px">${fmt(px)}</b>`;
+  if (!anima || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = res.querySelector('.px'), t0 = performance.now(); (function sube(t){ if (!el.isConnected) return; const k = Math.min(1, Math.max(0, (t - t0) / 500)); el.textContent = fmt(k < 1 ? Math.round(px * (1 - (1-k)**3) / 100) * 100 : px); if (k < 1) requestAnimationFrame(sube); })(t0);
 }
 $('#dlGps').onclick = () => {
   if (!navigator.geolocation) { toast('Tu teléfono no permite usar la ubicación'); return; }
