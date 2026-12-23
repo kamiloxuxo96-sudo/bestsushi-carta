@@ -407,15 +407,12 @@ footer a{color:var(--blue-ink);font-weight:700;text-decoration:none}
 .ini p.tg span{font-weight:300;display:block}
 .ini .vid{width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.1);box-shadow:0 14px 34px rgba(0,0,0,.3)}
 .ini .vid video,.ini .vid iframe{width:100%;height:100%;display:block;border:0;object-fit:cover}
-/* video vertical: ocupa toda la pantalla, detrás del texto */
-.vbg{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 500ms ease;pointer-events:none}
-.vbg.on{opacity:1}
-.vbg video{width:100%;height:100%;display:block;object-fit:cover}
-.vbg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,52,.5) 0%,rgba(6,20,52,.12) 28%,rgba(6,20,52,.5) 58%,rgba(6,20,52,.9) 100%)}
-#inicio.con-video .fall{display:none}
-#inicio.con-video .ini{margin:auto 0 0}
-#inicio.con-video .ini .go2{background:rgba(9,30,78,.72)}
-@media (min-aspect-ratio:1/1){.vbg video{object-fit:contain}}
+/* video vertical: recuadro 4:5 protagonista; se esconde el círculo del koi para que "Ver la carta" siga a la vista */
+.ini .vid.alto{width:auto;height:clamp(210px,46svh,440px);aspect-ratio:4/5}
+@media (max-height:600px){.ini .vid.alto{height:40svh}}
+.ini.con-alto .mk{display:none}
+.ini .vid.pre{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.ini .ft a{color:inherit;font-weight:700;text-decoration:none}
 .ini .chips2{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .ini .hoyinfo{width:100%;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.22);border-bottom:1px solid rgba(255,255,255,.22);margin-top:4px}
 .ini .hoyinfo > div{padding:12px 6px;text-align:left;min-width:0}
@@ -516,7 +513,7 @@ document.addEventListener('DOMContentLoaded', function(){ var f = document.getEl
     <div class="hoyinfo"><div id="iniStatus"><small>Hoy</small><b><i></i><span id="iniStatusTxt">Mar a Dom · 17:00–22:30</span></b></div><div><small>Pedidos</small><b>Retiro y delivery</b></div></div>
     <button class="go press" type="button" id="iniGo" onclick="try{sessionStorage.setItem('bs-inicio','1')}catch(e){};document.documentElement.classList.remove('intro-on')">Ver la carta<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <button class="go2 press" type="button" id="iniDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>¿Cuánto me sale el delivery?<small>Toca tu casa en el mapa y te decimos el precio</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <small class="ft">Pedidos por WhatsApp al +56 9 3741 5423</small>
+    <small class="ft">Pedidos por WhatsApp al <a href="https://wa.me/56937415423" target="_blank" rel="noopener">+56 9 3741 5423</a></small>
   </div>
 </div>
 
@@ -1430,19 +1427,17 @@ $('#cartBody').addEventListener('click', e => { if (e.target.closest('[data-dl]'
     setTimeout(() => { root.classList.remove('intro-on'); box.classList.remove('bye'); endVid(); }, 300); };
   $('#iniGo').onclick = close;
   $('#iniDl').onclick = () => { close(); setTimeout(() => openDl(''), 320); };
-  // video de Gaspar: vertical = fondo de toda la pantalla; horizontal o YouTube = recuadro. Si falla, el inicio queda como siempre.
-  const v = SETTINGS.video, el = $('#iniVid'); let bg = null;
-  function endVid(){ if (bg) { bg.remove(); bg = null; box.classList.remove('con-video'); } el.innerHTML = ''; el.hidden = true; }
+  // video de Gaspar en un recuadro: vertical = 4:5, horizontal o YouTube = 16:9. Si falla o el celular no lo deja partir, el inicio queda como siempre.
+  const v = SETTINGS.video, el = $('#iniVid'), ini = el.parentNode;
+  function endVid(){ el.innerHTML = ''; el.hidden = true; el.className = 'vid'; ini.classList.remove('con-alto'); }
   if (v && root.classList.contains('intro-on') && !(navigator.connection && navigator.connection.saveData)) {
     const yt = v.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/);
-    if (yt) { el.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&controls=0&playsinline=1" title="Video Bestsushi" allow="autoplay; encrypted-media"></iframe>`; el.hidden = false; }
-    else { const m = document.createElement('video'); m.muted = m.loop = m.playsInline = m.autoplay = true; m.setAttribute('muted', ''); m.setAttribute('playsinline', ''); m.preload = 'auto';
-      bg = document.createElement('div'); bg.className = 'vbg'; bg.setAttribute('aria-hidden', 'true'); bg.appendChild(m); box.prepend(bg);
-      m.onerror = endVid;
-      m.onplaying = () => { m.onplaying = null; if (!bg) return;
-        if (m.videoHeight > m.videoWidth) { bg.classList.add('on'); box.classList.add('con-video'); }
-        else { el.appendChild(m); el.hidden = false; bg.remove(); bg = null; m.play().catch(() => {}); } };
+    if (yt) el.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&controls=0&playsinline=1" title="Video Bestsushi" allow="autoplay; encrypted-media"></iframe>`;
+    else { const m = document.createElement('video'); m.muted = m.loop = m.playsInline = m.autoplay = true; m.setAttribute('muted', ''); m.setAttribute('playsinline', ''); m.setAttribute('aria-hidden', 'true'); m.preload = 'auto';
+      el.classList.add('pre'); el.appendChild(m); m.onerror = endVid;
+      m.onplaying = () => { m.onplaying = null; const alto = m.videoHeight > m.videoWidth; el.classList.toggle('alto', alto); ini.classList.toggle('con-alto', alto); el.classList.remove('pre'); };
       m.src = v; m.play().catch(() => {}); }
+    el.hidden = false;
   }
 })();
 
