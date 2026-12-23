@@ -414,10 +414,16 @@ footer a{color:var(--blue-ink);font-weight:700;text-decoration:none}
 @media (max-height:600px){.ini .vid.alto{height:40svh}}
 .ini.con-alto .mk{display:none}
 .ini .vid.pre{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
-.ini .ig{display:inline-flex;align-items:center;gap:7px;color:#fff;font-weight:700;font-size:14px;text-decoration:none;padding:6px 10px;margin-top:-10px}
-.ini .ig svg,.igb svg{width:20px;height:20px;display:block}
+.wab svg,.igb svg{width:20px;height:20px;display:block}
 .intro-actions .igb{color:#fff;display:inline-grid;place-items:center;padding-left:11px;padding-right:11px;text-decoration:none}
-.ini .ft a{color:inherit;font-weight:700;text-decoration:none}
+/* contacto: WhatsApp destacado y las redes en cuadritos (.sq); para sumar otra red, copiar un .sq */
+.redes{display:flex;gap:10px;width:100%}
+.redes a{height:54px;border-radius:18px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.redes svg{width:25px;height:25px;display:block}
+.redes .wa{flex:1;min-width:0;gap:9px;background:#128C4B;color:#fff;font-weight:700;font-size:15.5px}
+.redes .sq{width:54px;flex:none;color:#fff;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.45)}
+footer .redes .sq{color:var(--blue-ink);background:#fff;border-color:var(--line,#d9e1f0)}
+.intro-actions .wab{background:#128C4B;border-color:#128C4B;text-decoration:none}
 .ini .chips2{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .ini .hoyinfo{width:100%;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.22);border-bottom:1px solid rgba(255,255,255,.22);margin-top:4px}
 .ini .hoyinfo > div{padding:12px 6px;text-align:left;min-width:0}
@@ -517,9 +523,8 @@ document.addEventListener('DOMContentLoaded', function(){ var f = document.getEl
     <div class="vid" id="iniVid" hidden></div>
     <div class="hoyinfo"><div id="iniStatus"><small>Hoy</small><b><i></i><span id="iniStatusTxt">Mar a Dom · 17:00–22:30</span></b></div><div><small>Pedidos</small><b>Retiro y delivery</b></div></div>
     <button class="go press" type="button" id="iniGo" onclick="try{sessionStorage.setItem('bs-inicio','1')}catch(e){};document.documentElement.classList.remove('intro-on')">Ver la carta<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <nav class="redes" aria-label="Contacto y redes"><a class="press wa" href="https://wa.me/56937415423?text=Hola%2C%20tengo%20una%20consulta" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M9.2 8.2c-.9.9-.5 2.700 1.300 4.500s3.600 2.200 4.500 1.300l.5-.6-1.900-1.300-.9.700c-.8-.3-1.500-1-1.800-1.800l.7-.9-1.300-1.900z" fill="currentColor" stroke="none"/></svg>Escríbenos</a><a class="press sq" href="https://instagram.com/bestsushi.cl" target="_blank" rel="noopener" aria-label="Instagram de Bestsushi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg></a><a class="press sq" href="https://www.facebook.com/bestsushi.cl" target="_blank" rel="noopener" aria-label="Facebook de Bestsushi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M16 4.5h-1.5A3.5 3.5 0 0 0 11 8v12M7.5 12h7.5"/></svg></a></nav>
     <button class="go2 press" type="button" id="iniDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>¿Cuánto me sale el delivery?<small>Toca tu casa en el mapa y te decimos el precio</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <small class="ft">Pedidos por WhatsApp al <a href="https://wa.me/56937415423" target="_blank" rel="noopener">+56 9 3741 5423</a></small>
-    <a href="https://instagram.com/bestsushi.cl" target="_blank" rel="noopener" class="ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg>@bestsushi.cl</a>
   </div>
 </div>
 
@@ -533,7 +538,7 @@ document.addEventListener('DOMContentLoaded', function(){ var f = document.getEl
 <section class="intro" aria-label="Destacados">
   <h1>El mejor sushi <span>de Paredones</span></h1>
   <p>Elige, arma tu pedido y envíalo por WhatsApp. Delivery y retiro.</p>
-  <div class="intro-actions"><button class="ghost press" type="button" id="spinOpen">🎲 No sé qué pedir</button><button class="ghost press" type="button" data-go="arma">Arma tu roll</button><a href="https://instagram.com/bestsushi.cl" target="_blank" rel="noopener" class="ghost press igb" aria-label="Instagram de Bestsushi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg></a></div>
+  <div class="intro-actions"><button class="ghost press" type="button" id="spinOpen">🎲 No sé qué pedir</button><button class="ghost press" type="button" data-go="arma">Arma tu roll</button><a href="https://wa.me/56937415423?text=Hola%2C%20tengo%20una%20consulta" target="_blank" rel="noopener" class="ghost press wab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M9.2 8.2c-.9.9-.5 2.700 1.300 4.500s3.600 2.200 4.500 1.300l.5-.6-1.900-1.300-.9.700c-.8-.3-1.500-1-1.800-1.800l.7-.9-1.300-1.900z" fill="currentColor" stroke="none"/></svg>WhatsApp</a><a href="https://instagram.com/bestsushi.cl" target="_blank" rel="noopener" class="ghost press igb" aria-label="Instagram de Bestsushi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg></a></div>
 </section>
 <p class="hint" aria-hidden="true">Toca el agua</p>
 </div>
@@ -561,7 +566,7 @@ document.addEventListener('DOMContentLoaded', function(){ var f = document.getEl
 <footer>
   <span class="brand"><span class="koi" aria-hidden="true"></span><b style="color:#fff">BESTSUSHI</b></span>
   <div>Sushi hecho en casa en Paredones. Delivery y retiro, martes a domingo de 17:00 a 22:30.</div>
-  <div>Pedidos por WhatsApp <a href="https://wa.me/56937415423" target="_blank" rel="noopener">+56 9 3741 5423</a> · Instagram <a href="https://instagram.com/bestsushi.cl" target="_blank" rel="noopener">@bestsushi.cl</a></div>
+  <nav class="redes" aria-label="Contacto y redes"><a class="press wa" href="https://wa.me/56937415423?text=Hola%2C%20tengo%20una%20consulta" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M9.2 8.2c-.9.9-.5 2.700 1.300 4.500s3.600 2.200 4.500 1.300l.5-.6-1.900-1.300-.9.700c-.8-.3-1.500-1-1.800-1.800l.7-.9-1.300-1.900z" fill="currentColor" stroke="none"/></svg>Escríbenos</a><a class="press sq" href="https://instagram.com/bestsushi.cl" target="_blank" rel="noopener" aria-label="Instagram de Bestsushi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg></a><a class="press sq" href="https://www.facebook.com/bestsushi.cl" target="_blank" rel="noopener" aria-label="Facebook de Bestsushi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M16 4.5h-1.5A3.5 3.5 0 0 0 11 8v12M7.5 12h7.5"/></svg></a></nav>
   <div class="small">Los rellenos de las promociones se pueden cambiar con costo adicional. El delivery se cobra aparte según el sector.</div>
 </footer>
 
