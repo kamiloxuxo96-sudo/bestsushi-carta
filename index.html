@@ -68,7 +68,7 @@ img{max-width:100%;display:block}
 .brand b{font-weight:800;font-size:13px;letter-spacing:.22em}
 .status{display:inline-flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
 .status i{width:8px;height:8px;border-radius:50%;background:#22B061;box-shadow:0 0 0 4px rgba(34,176,97,.18)}
-.status.closed i{background:#F59E0B;box-shadow:0 0 0 4px rgba(245,158,11,.2)}
+.status.closed i{background:#FF4D3D;box-shadow:0 0 0 4px rgba(255,77,61,.25)}
 .intro{max-width:720px;margin:0 auto;padding:14px 16px 0}
 .intro h1{margin:0;font-weight:900;font-size:clamp(25px,7vw,44px);text-wrap:balance;line-height:.98;letter-spacing:-.03em;text-transform:uppercase}
 .intro h1 span{font-weight:300;display:block}
@@ -431,7 +431,24 @@ footer .redes .sq{color:var(--blue-ink);background:#fff;border-color:var(--line,
 .ini .hoyinfo small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#BFD0F2}
 .ini .hoyinfo b{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:800;margin-top:2px}
 .ini .hoyinfo b i{width:8px;height:8px;border-radius:50%;background:#3DDC84;flex-shrink:0}
-.ini .hoyinfo .closed b i{background:#FFB703}
+.ini .hoyinfo .closed b i{background:#FF5A4A}
+/* cartel de cerrado colgando, como en la puerta del local */
+.letrero{position:fixed;inset:0;z-index:58;display:grid;justify-items:center;align-content:start;padding:0 24px;background:rgba(8,18,40,.62);opacity:0;transition:opacity 260ms}
+.letrero[hidden]{display:none}.letrero.on{opacity:1}
+.letrero .cuelga{width:min(300px,100%);transform-origin:50% 0;transform:translateY(-110%);animation:letCae 900ms 120ms cubic-bezier(.2,.9,.3,1.1) forwards,letMece 5s 1s ease-in-out infinite}
+.letrero .hilo{display:block;width:100%;height:clamp(110px,24svh,190px)}
+.letrero .tabla{background:#fff;border-radius:20px;padding:9px;box-shadow:0 22px 50px rgba(4,12,32,.45);margin-top:-12px}
+.letrero .cara{border:2.5px solid #D9362A;border-radius:13px;padding:20px 14px 18px;text-align:center;color:var(--ink)}
+.letrero .koi{width:46px;height:33px;margin:0 auto 6px;background:var(--blue)}
+.letrero h3{margin:0;font-weight:900;font-size:clamp(34px,11vw,42px);line-height:1;letter-spacing:.02em;color:#D9362A}
+.letrero p{margin:10px 0 0;font-weight:700;font-size:16px}.letrero small{display:block;margin-top:4px;font-size:13px;line-height:1.4;color:#5A6785}
+.letrero .btn{margin-top:18px;width:min(300px,100%);justify-content:center;opacity:0;animation:letBtn 300ms 900ms forwards}
+@keyframes letCae{0%{transform:translateY(-110%)}70%{transform:translateY(0) rotate(-2.5deg)}100%{transform:none}}
+@keyframes letMece{0%,100%{transform:rotate(0)}25%{transform:rotate(1.3deg)}75%{transform:rotate(-1.3deg)}}
+@keyframes letBtn{to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.letrero .cuelga{animation:none;transform:none}.letrero .btn{animation:none;opacity:1}}
+.cerradito{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#FDECEA;color:#8E1F16;font-size:13px;line-height:1.35;font-weight:600}
+.cerradito b{flex:none;padding:4px 8px;border-radius:6px;background:#D9362A;color:#fff;font-size:11px;font-weight:900;letter-spacing:.06em}
 .ini .go{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-radius:14px;padding:17px 20px;font:inherit;font-weight:800;font-size:17px;background:#fff;color:var(--blue-ink);box-shadow:0 10px 24px rgba(4,14,40,.3)}
 .ini .go svg,.ini .go2 svg{width:20px;height:20px;flex-shrink:0}
 .ini .go2{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:700;font-size:15px;background:rgba(255,255,255,.1);color:#fff;text-align:left}
@@ -526,6 +543,11 @@ document.addEventListener('DOMContentLoaded', function(){ var f = document.getEl
   for (var i = 0; i < k.length; i++) { var x = (i * 61 + 7) % 100, d = 9 + (i * 37 % 8), dl = -((i * 53) % 12), dx = ((i * 29) % 60) - 30, rot = 180 + (i * 97 % 360);
     h += '<i class="' + k[i] + '" style="left:' + x + '%;animation-duration:' + d + 's;animation-delay:' + dl + 's;--dx:' + dx + 'px;--rot:' + rot + 'deg"></i>'; }
   f.innerHTML = h; });</script>
+<div class="letrero" id="letrero" role="dialog" aria-modal="true" aria-labelledby="letH" hidden>
+  <div class="cuelga"><svg class="hilo" viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0L46 160M150 0L254 160" fill="none" stroke="#fff" stroke-width="2.5" opacity=".85" vector-effect="non-scaling-stroke"/></svg>
+    <div class="tabla"><div class="cara"><span class="koi" style="display:block" aria-hidden="true"></span><h3 id="letH">CERRADO</h3><p id="letCuando"></p><small>Igual puedes mirar la carta.</small></div></div></div>
+  <button class="btn btn-blue press" type="button" id="letOk">Ver la carta</button>
+</div>
 <div id="inicio" role="dialog" aria-modal="true" aria-label="Bienvenida">
   <div class="fall" id="fall" aria-hidden="true"></div>
   <div class="ini">
@@ -763,7 +785,7 @@ function estadoAhora(now){
   if (t) return {open:true, txt:`Abierto · hasta las ${t[1]}`};
   if (SETTINGS.estado === 'abierto' && SETTINGS.abiertoEl === fechaDe(now) && (!hoy || m < min(T[T.length-1][1]))) return {open:true, txt:'Abierto ahora'};   // a mano: vale ese día, hasta el último cierre
   const sig = hoy && T.find(([a]) => m < min(a));
-  if (sig) return {open:false, txt: sig === T[0] ? `Abre hoy ${sig[0]}` : `Cerrado · abre a las ${sig[0]}`};
+  if (sig) return {open:false, txt: sig === T[0] ? `Cerrado · abre hoy ${sig[0]}` : `Cerrado · abre a las ${sig[0]}`};
   let k = 1; while (k < 7 && !HOURS.days.includes((d + k) % 7)) k++;
   return {open:false, txt:`Cerrado · abre ${k === 1 ? 'mañana' : 'el ' + ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][(d + k) % 7]} ${T[0][0]}`};
 }
@@ -771,7 +793,20 @@ const fechaDe = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0'
 function pintaEstado(){
   const e = estadoAhora(new Date());
   [['#status','#statusTxt'],['#iniStatus','#iniStatusTxt']].forEach(([c,t]) => { $(c).classList.toggle('closed', !e.open); if ($(t).textContent !== e.txt) $(t).textContent = e.txt; });
+  if (cerradoAhora !== !e.open) { cerradoAhora = !e.open; if (!$('#cart').hidden && cart.length) { keepForm(); renderCart(); } }
+  if (e.open) quitaLetrero(); else muestraLetrero(e.txt);
 }
+/* cartel "Cerrado": sale una vez por visita, después de la pantalla de inicio, y se va solo cuando abren */
+let cerradoAhora = null, letreroVisto = false; try { letreroVisto = !!sessionStorage.getItem('bs-cerrado'); } catch(e) {}
+const cuandoAbre = txt => txt.includes('·') ? txt.split('·')[1].trim().replace(/^abre/, 'Abrimos') : 'Hoy no atendemos';
+function muestraLetrero(txt){
+  $('#letCuando').textContent = cuandoAbre(txt);
+  if (letreroVisto || document.documentElement.classList.contains('intro-on') || document.querySelector('.sheet.on')) return;
+  letreroVisto = true; try { sessionStorage.setItem('bs-cerrado', '1'); } catch(e) {}
+  const L = $('#letrero'); L.hidden = false; requestAnimationFrame(() => L.classList.add('on')); document.body.style.overflow = 'hidden'; $('#letOk').focus({preventScroll:true});
+}
+function quitaLetrero(){ const L = $('#letrero'); if (L.hidden || !L.classList.contains('on')) return; L.classList.remove('on'); if (!document.querySelector('.sheet.on')) document.body.style.overflow = ''; setTimeout(() => { L.hidden = true; }, 280); }
+$('#letOk').onclick = quitaLetrero; $('#letrero').addEventListener('click', e => { if (e.target.id === 'letrero') quitaLetrero(); });
 (function(){
   pintaEstado(); setInterval(pintaEstado, 30000);
   const aviso = SETTINGS.aviso || (SETTINGS.estado === 'cerrado' ? 'Hoy no estamos atendiendo. ¡Te esperamos pronto!' : '');
@@ -1144,7 +1179,7 @@ function renderCart(){
     <div class="fld"><label for="fo">Comentario (opcional)</label><textarea id="fo" rows="2" placeholder="Ej: tocar el timbre, sin palillos">${esc(form.note)}</textarea></div>
     <div class="sum"><span>Total</span><b>${fmt(grand())}</b></div>
     <p class="small">${form.mode==='delivery'?(dlOn()?'Incluye el delivery referencial; lo confirmamos por WhatsApp.':'El valor del delivery se confirma por WhatsApp según tu sector.'):'Te avisamos por WhatsApp cuando esté listo para retirar.'}</p>`;
-  $('#cartFoot').innerHTML = `<a class="btn btn-wa press" id="send" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Enviar pedido por WhatsApp</a>`;
+  $('#cartFoot').innerHTML = `${cerradoAhora ? `<div class="cerradito"><b>CERRADO</b><span>${cuandoAbre($('#statusTxt').textContent)}. Te respondemos cuando estemos atendiendo.</span></div>` : ''}<a class="btn btn-wa press" id="send" target="_blank" rel="noopener" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Enviar pedido por WhatsApp</a>`;
   $('#send').href = waUrl(); $('#send').onclick = send;
 }
 /* ¿Le sumas algo? — sugerencias que se agregan con un toque (se editan en SUGERIDOS, en menu.js) */
@@ -1610,9 +1645,9 @@ $('#cartBody').addEventListener('click', e => { if (e.target.closest('[data-dl]'
   const root = document.documentElement, box = $('#inicio');
   const close = () => { try { sessionStorage.setItem('bs-inicio', '1'); } catch(e) {}
     if (!root.classList.contains('intro-on')) return; box.classList.add('bye');
-    setTimeout(() => { root.classList.remove('intro-on'); box.classList.remove('bye'); endVid(); }, 300); };
+    setTimeout(() => { root.classList.remove('intro-on'); box.classList.remove('bye'); endVid(); pintaEstado(); }, 300); };
   $('#iniGo').onclick = close;
-  $('#iniDl').onclick = () => { close(); setTimeout(() => openDl(''), 320); };
+  $('#iniDl').onclick = () => { letreroVisto = true; close(); setTimeout(() => openDl(''), 320); };
   // video de Gaspar en un recuadro: vertical = 4:5, horizontal o YouTube = 16:9. Si falla o el celular no lo deja partir, el inicio queda como siempre.
   const v = SETTINGS.video, el = $('#iniVid'), ini = el.parentNode;
   function endVid(){ el.innerHTML = ''; el.hidden = true; el.className = 'vid'; ini.classList.remove('con-alto'); }

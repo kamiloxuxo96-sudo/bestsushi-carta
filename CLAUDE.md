@@ -20,7 +20,7 @@ Cada commit a la rama `main` se publica solo en 1–2 minutos. No hay que tocar 
 - **Cambios en promos:** al abrir una promo, el cliente agrega hasta 3 cambios de la tabla `Extras promociones` (qué cambio + en qué parte de la promo); se suman al precio y van en el texto de la línea.
 - **Oferta del día:** fila de Ajustes `Oferta` = JSON `{on, txt, pct, cat, dias}`; rebaja los precios de esa categoría (o toda la carta) los días marcados, muestra el precio tachado y un aviso flotante.
 - Todo esto se edita en el panel, pestaña **Hoy**.
-- **Horario:** filas de Ajustes `Turnos` (`12:30-14:30, 17:00-22:30`, manda sobre `HOURS.turnos` de `menu.js`), `Hoy estamos` y `Abierto el` (fecha en que se puso Abierto a mano: solo vale ese día y hasta el último cierre; Cerrado queda hasta que lo cambien). `Horario` es solo un resumen para versiones anteriores. La carta calcula el estado en `estadoAhora()`.
+- **Horario:** filas de Ajustes `Turnos` (`12:30-14:30, 17:00-22:30`, manda sobre `HOURS.turnos` de `menu.js`), `Hoy estamos` y `Abierto el` (fecha en que se puso Abierto a mano: solo vale ese día y hasta el último cierre; Cerrado queda hasta que lo cambien). `Horario` es solo un resumen para versiones anteriores. La carta calcula el estado en `estadoAhora()`. Si está cerrado sale el cartel colgante (`#letrero`, una vez por visita, después del inicio) y un aviso rojo en el carrito; el pedido igual se puede enviar.
 - No pongas la clave del panel en ningún archivo del repositorio.
 
 ## Archivos
