@@ -45,11 +45,12 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ded{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:9px 0 9px 11px;text-align:left}
 .ded .thumb{width:46px;height:46px;border-radius:11px;flex:none}.ded .koi{width:28px;height:20px}
 .ded .t{min-width:0;font-size:14.5px;font-weight:700;line-height:1.25}.ded small{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--muted)}.ded u{color:var(--blue);text-underline-offset:2px}
-.dsw{flex:none;display:flex;align-items:center;gap:8px;padding:0 12px}
+.dsw{flex:none;display:flex;align-items:center;gap:8px;padding:0 11px 0 8px}
 .dsw em{font-style:normal;font-size:12.5px;font-weight:800;color:var(--ok)}
 .dsw i{flex:none;width:46px;height:28px;border-radius:999px;background:#16A34A;position:relative;transition:background-color 180ms ease}
 .dsw i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translateX(18px);transition:transform 200ms ease}
 .drow.no{background:#FEF3F2}.drow.no .t{color:#8E1F16}.drow.no .thumb{filter:grayscale(1);opacity:.6}
+@media (max-width:374px){.dsw em{font-size:11px}.dsw{gap:6px}.ded .thumb{width:38px;height:38px}.ded{gap:9px}}
 .dsw[aria-checked="false"] em{color:#B42318}.dsw[aria-checked="false"] i{background:#CBD5E6}.dsw[aria-checked="false"] i::after{transform:none}
 .ofver{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:var(--paper)}
 .ofver small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
@@ -495,13 +496,13 @@ function drawDisp(){
   const q = norm($('#dq').value), order = cats(), pos = c => order.indexOf(String(c || '').trim());
   const all = products().filter(r => r.id !== 'arma' && !no(r.ver)), ag = all.filter(r => yes(r.ag)); if (!ag.length) soloAg = false;
   $('#dSum').innerHTML = `<b class="${ag.length ? 'hay' : ''}">${ag.length ? `${ag.length} agotado${ag.length > 1 ? 's' : ''}` : 'Todo disponible ✓'}</b>`
-    + (ag.length ? `<button type="button" class="press" data-solo aria-pressed="${soloAg}">${soloAg ? 'Ver todos' : 'Ver agotados'}</button><button type="button" class="press" data-todo>Ya hay de todo</button>` : '');
+    + (ag.length ? `<button type="button" class="press" data-solo aria-pressed="${soloAg}">${soloAg ? 'Ver todos' : 'Ver agotados'}</button><button type="button" class="press" data-todo>Reponer todo</button>` : '');
   const list = all.filter(r => (!q || norm(r.n).includes(q) || norm(r.cat).includes(q)) && (!soloAg || yes(r.ag))).map((r,i) => [r,i]).sort((a,b) => pos(a[0].cat) - pos(b[0].cat) || a[1] - b[1]).map(x => x[0]);
   let html = '', last = null;
   list.forEach(r => { if (r.cat !== last) { if (last !== null) html += '</div>'; last = r.cat; html += `<div class="cat"><span>${esc(r.cat || 'Sin categoría')}</span></div><div class="dbox">`; }
     const ph = photoOf(r);
     html += `<div class="drow ${yes(r.ag) ? 'no' : ''}"><button type="button" class="ded press" data-ed="${esc(r.id)}" aria-label="Editar ${esc(r.n)}"><span class="thumb" style="${ph ? `background-image:url('${esc(ph)}')` : ''}">${ph ? '' : '<span class="koi"></span>'}</span><span class="t">${esc(r.n)}<small>${fmt(r.p)} · <u>Editar</u></small></span></button>
-      <button type="button" class="dsw press" data-d="${esc(r.id)}" role="switch" aria-checked="${!yes(r.ag)}" aria-label="${esc(r.n)}"><em>${yes(r.ag) ? 'Agotado' : 'Hay'}</em><i></i></button></div>`; });
+      <button type="button" class="dsw press" data-d="${esc(r.id)}" role="switch" aria-checked="${!yes(r.ag)}" aria-label="${esc(r.n)}"><em>${yes(r.ag) ? 'Agotado' : 'Disponible'}</em><i></i></button></div>`; });
   $('#dList').innerHTML = list.length ? html + '</div>' : '<div class="empty">No hay productos con ese nombre.</div>';
 }
 $('#dq').oninput = drawDisp;
@@ -510,11 +511,11 @@ function editarDe(id){ const r = rows.find(x => String(x.id) === id); if (!r) re
   requestAnimationFrame(() => { const c = [...document.querySelectorAll('#list .card')].find(x => x.dataset.id === id); if (c) scrollTo({top: c.getBoundingClientRect().top + scrollY - document.querySelector('.top').offsetHeight - 10}); }); }
 $('#dList').addEventListener('click', e => { const b = e.target.closest('[data-ed]'); if (b) editarDe(b.dataset.ed); });
 $('#dList').addEventListener('click', async e => { const b = e.target.closest('[data-d]'); if (!b) return; const r = rows.find(x => String(x.id) === b.dataset.d), v = yes(r.ag) ? 'NO' : 'SI';
-  r.ag = v; drawDisp(); render(); await persist(v === 'SI' ? 'Marcando agotado' : 'Marcando que hay').catch(() => { r.ag = v === 'SI' ? 'NO' : 'SI'; drawDisp(); render(); }); });
+  r.ag = v; drawDisp(); render(); await persist(v === 'SI' ? 'Marcando agotado' : 'Marcando disponible').catch(() => { r.ag = v === 'SI' ? 'NO' : 'SI'; drawDisp(); render(); }); });
 $('#dSum').addEventListener('click', async e => {
   if (e.target.closest('[data-solo]')) { soloAg = !soloAg; drawDisp(); return; }
-  if (!e.target.closest('[data-todo]')) return; const ag = products().filter(r => yes(r.ag) && !no(r.ver)); if (!confirm(`¿Marcar que hay de todo? Vuelven a la carta: ${ag.map(r => r.n).join(', ')}`)) return;
-  ag.forEach(r => { r.ag = 'NO'; }); drawDisp(); render(); await persist('Marcando que hay de todo').catch(() => { ag.forEach(r => { r.ag = 'SI'; }); drawDisp(); render(); }); });
+  if (!e.target.closest('[data-todo]')) return; const ag = products().filter(r => yes(r.ag) && !no(r.ver)); if (!confirm(`¿Marcar todo como disponible? Vuelven a la carta: ${ag.map(r => r.n).join(', ')}`)) return;
+  ag.forEach(r => { r.ag = 'NO'; }); drawDisp(); render(); await persist('Marcando todo disponible').catch(() => { ag.forEach(r => { r.ag = 'SI'; }); drawDisp(); render(); }); });
 
 /* tabla "los rellenos se pueden cambiar con costo adicional" que sale bajo el título de Promociones */
 let exDraft = null;
