@@ -35,10 +35,27 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top h1{margin:0;font-size:17px;font-weight:900;letter-spacing:.12em;flex:1}
 .top h1 small{display:block;font-size:11.5px;font-weight:600;letter-spacing:0;opacity:.8}
 .top a,.top .lnk{color:#fff;font-size:12.5px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.16);border:0;border-radius:999px;padding:8px 12px;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:12px}
+.nuevo{width:100%;justify-content:center;margin-bottom:10px}
+.dsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.dsum b{margin-right:auto;font-size:15px;color:var(--ok)}.dsum b.hay{color:#B42318}
+.dsum button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px;color:var(--blue-ink)}
+.dbox{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.drow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border:0;border-top:1px solid var(--line);background:#fff;text-align:left;font-size:15px;font-weight:700;color:var(--ink)}
+.drow:first-child{border-top:0}.drow span{flex:1;min-width:0}
+.drow em{font-style:normal;font-size:12.5px;font-weight:800;color:var(--ok)}
+.drow i{flex:none;width:46px;height:28px;border-radius:999px;background:#16A34A;position:relative;transition:background-color 180ms ease}
+.drow i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translateX(18px);transition:transform 200ms ease}
+.drow[aria-checked="false"]{background:#FEF3F2}.drow[aria-checked="false"] span{color:#8E1F16}.drow[aria-checked="false"] em{color:#B42318}
+.drow[aria-checked="false"] i{background:#CBD5E6}.drow[aria-checked="false"] i::after{transform:none}
+.ofver{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:var(--paper)}
+.ofver small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
+.ofver .pill{display:inline-block;margin:8px 0 4px;padding:10px 16px;border-radius:999px;background:#F4B63F;color:#3A2600;font-weight:800;font-size:14px}
+.ofver p{margin:6px 0 0;font-size:14px}.ofver .ojo{color:#B42318;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px;margin-top:12px}
 .tabs button{border:0;background:transparent;color:rgba(255,255,255,.75);font-weight:800;font-size:13.5px;padding:12px 2px 13px;border-bottom:3px solid transparent;white-space:nowrap}
 .tabs button i{font-style:normal;display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#fff;color:var(--blue);font-size:11px;margin-left:4px;vertical-align:1px}
 .tabs button i:empty{display:none}
+@media (max-width:374px){.tabs button{font-size:12px;letter-spacing:-.01em}.tabs button i{min-width:17px;height:17px;font-size:10px;margin-left:2px}}
 /* pedidos */
 .pd-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .pd-top button{border:1.5px solid var(--line);background:#fff;border-radius:12px;width:44px;height:44px;font-size:18px;font-weight:800;color:var(--blue-ink)}
@@ -217,27 +234,35 @@ main{padding:14px 0 120px}
         <button class="lnk press" type="button" id="logout">Salir</button>
       </div>
       <nav class="tabs" aria-label="Secciones">
-        <button type="button" data-tab="prod" aria-current="true">Productos</button>
+        <button type="button" data-tab="ped" aria-current="true">Pedidos<i id="pBadge"></i></button>
+        <button type="button" data-tab="disp" aria-current="false">Disponible</button>
+        <button type="button" data-tab="prod" aria-current="false">Productos</button>
         <button type="button" data-tab="hoy" aria-current="false">Hoy</button>
-        <button type="button" data-tab="nuevo" aria-current="false">+ Nuevo</button>
-        <button type="button" data-tab="ped" aria-current="false">Pedidos<i id="pBadge"></i></button>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
     <!-- productos -->
-    <section id="tab-prod">
+    <section id="tab-prod" hidden>
+      <button type="button" class="btn btn-line press nuevo" data-tab="nuevo">+ Producto nuevo</button>
       <input class="search" id="q" type="search" placeholder="Buscar producto…" aria-label="Buscar producto">
       <div id="list"><div class="loading"><div><div class="spin"></div>Cargando la carta…</div></div></div>
     </section>
 
     <!-- hoy -->
-    <section id="tab-ped" hidden>
+    <section id="tab-ped">
       <div class="pd-top"><button type="button" class="press" id="pPrev" aria-label="Día anterior">‹</button><div class="pd-day" id="pDay"></div><button type="button" class="press" id="pNext" aria-label="Día siguiente">›</button></div>
       <div class="pd-sum"><div><b id="pN">0</b><span>pedidos</span></div><div><b id="pT">$0</b><span>vendido</span></div><div><b id="pP">0</b><span>en curso</span></div></div>
       <p class="pd-help">Estos son los pedidos tal como se armaron en la carta, con sus precios reales. Si el WhatsApp dice otra cosa, vale lo de aquí. Se actualiza solo.</p>
       <div id="pList"><div class="loading"><div><div class="spin"></div>Cargando pedidos…</div></div></div>
+    </section>
+    <!-- disponible: hay / agotado con un toque -->
+    <section id="tab-disp" hidden>
+      <p class="pd-help" style="margin-top:0">Toca un producto cuando se acabe. En la carta sale "Agotado hoy" y nadie lo puede pedir.</p>
+      <div class="dsum" id="dSum"></div>
+      <input class="search" id="dq" type="search" placeholder="Buscar…" aria-label="Buscar en disponibles">
+      <div id="dList"></div>
     </section>
     <section id="tab-hoy" hidden>
       <div class="panel">
@@ -261,12 +286,14 @@ main{padding:14px 0 120px}
         <h2>Oferta del día</h2>
         <p class="h">Rebaja los precios los días que elijas y muestra un aviso flotante en la carta.</p>
         <button type="button" class="tg press" id="ofOn" aria-pressed="false"><i></i>Oferta activa</button>
-        <div class="fld"><label for="ofTxt">Texto del aviso</label><input id="ofTxt" maxlength="80" placeholder="Ej: Martes 10% off en rolls especiales"></div>
         <div class="prow">
           <div class="fld"><label for="ofPct">% de descuento</label><input id="ofPct" inputmode="numeric" placeholder="10"></div>
           <div class="fld"><label for="ofCat">En</label><select id="ofCat"></select></div>
         </div>
         <div class="fld"><label>Días</label><div class="chips" id="ofDias"></div><small>Si no marcas ninguno, vale todos los días.</small></div>
+        <button type="button" class="tg press" id="ofMio" aria-pressed="false"><i></i>Escribir mi propio aviso</button>
+        <div class="fld" id="ofTxtF" hidden><label for="ofTxt">Texto del aviso</label><input id="ofTxt" maxlength="80" placeholder="Ej: Martes de handrolls: 10% menos"></div>
+        <div class="ofver" id="ofVer" aria-live="polite"></div>
         <div class="row-btns"><button class="btn btn-blue press" type="button" id="saveOf">Guardar oferta</button></div>
       </div>
       <div class="panel" style="margin-top:12px">
@@ -425,9 +452,11 @@ if (clave) enter(); else $('#login').hidden = false;
 
 /* ---------- pestañas ---------- */
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
-  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-current', x === b));
-  ['prod','hoy','nuevo','ped'].forEach(t => $('#tab-' + t).hidden = t !== b.dataset.tab); scrollTo({top:0});
+  const act = b.dataset.tab === 'nuevo' ? 'prod' : b.dataset.tab;   // Producto nuevo vive dentro de Productos
+  document.querySelectorAll('.tabs [data-tab]').forEach(x => x.setAttribute('aria-current', x.dataset.tab === act));
+  ['prod','disp','hoy','nuevo','ped'].forEach(t => $('#tab-' + t).hidden = t !== b.dataset.tab); scrollTo({top:0});
   if (b.dataset.tab === 'ped') loadOrders();
+  if (b.dataset.tab === 'disp') drawDisp();
 });
 
 /* ---------- productos ---------- */
@@ -455,6 +484,27 @@ function render(){
   });
   $('#list').innerHTML = html;
 }
+/* ---------- disponible ---------- */
+let soloAg = false;
+function drawDisp(){
+  const q = norm($('#dq').value), order = cats(), pos = c => order.indexOf(String(c || '').trim());
+  const all = products().filter(r => r.id !== 'arma' && !no(r.ver)), ag = all.filter(r => yes(r.ag)); if (!ag.length) soloAg = false;
+  $('#dSum').innerHTML = `<b class="${ag.length ? 'hay' : ''}">${ag.length ? `${ag.length} agotado${ag.length > 1 ? 's' : ''}` : 'Todo disponible ✓'}</b>`
+    + (ag.length ? `<button type="button" class="press" data-solo aria-pressed="${soloAg}">${soloAg ? 'Ver todos' : 'Ver agotados'}</button><button type="button" class="press" data-todo>Ya hay de todo</button>` : '');
+  const list = all.filter(r => (!q || norm(r.n).includes(q) || norm(r.cat).includes(q)) && (!soloAg || yes(r.ag))).map((r,i) => [r,i]).sort((a,b) => pos(a[0].cat) - pos(b[0].cat) || a[1] - b[1]).map(x => x[0]);
+  let html = '', last = null;
+  list.forEach(r => { if (r.cat !== last) { if (last !== null) html += '</div>'; last = r.cat; html += `<div class="cat"><span>${esc(r.cat || 'Sin categoría')}</span></div><div class="dbox">`; }
+    html += `<button type="button" class="drow press" data-d="${esc(r.id)}" role="switch" aria-checked="${!yes(r.ag)}"><span>${esc(r.n)}</span><em>${yes(r.ag) ? 'Agotado' : 'Hay'}</em><i></i></button>`; });
+  $('#dList').innerHTML = list.length ? html + '</div>' : '<div class="empty">No hay productos con ese nombre.</div>';
+}
+$('#dq').oninput = drawDisp;
+$('#dList').addEventListener('click', async e => { const b = e.target.closest('[data-d]'); if (!b) return; const r = rows.find(x => String(x.id) === b.dataset.d), v = yes(r.ag) ? 'NO' : 'SI';
+  r.ag = v; drawDisp(); render(); await persist(v === 'SI' ? 'Marcando agotado' : 'Marcando que hay').catch(() => { r.ag = v === 'SI' ? 'NO' : 'SI'; drawDisp(); render(); }); });
+$('#dSum').addEventListener('click', async e => {
+  if (e.target.closest('[data-solo]')) { soloAg = !soloAg; drawDisp(); return; }
+  if (!e.target.closest('[data-todo]')) return; const ag = products().filter(r => yes(r.ag) && !no(r.ver)); if (!confirm(`¿Marcar que hay de todo? Vuelven a la carta: ${ag.map(r => r.n).join(', ')}`)) return;
+  ag.forEach(r => { r.ag = 'NO'; }); drawDisp(); render(); await persist('Marcando que hay de todo').catch(() => { ag.forEach(r => { r.ag = 'SI'; }); drawDisp(); render(); }); });
+
 /* tabla "los rellenos se pueden cambiar con costo adicional" que sale bajo el título de Promociones */
 let exDraft = null;
 function extrasOf(){ const a = ajuste('Extras promociones'); if (a && String(a.d || '').trim().startsWith('[')) return parseJSON(a.d, []);
@@ -578,22 +628,41 @@ const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 function setAjuste(n, v){ const r = ajuste(n); if (r) r.d = v; else rows.unshift({cat:'Ajustes', n, d:v}); }
 function fillExtrasHoy(){
   const o = parseJSON(String((ajuste('Oferta') || {}).d || '{}'), {}) || {};
-  $('#ofOn').setAttribute('aria-pressed', !!o.on); $('#ofTxt').value = o.txt || ''; $('#ofPct').value = o.pct || '';
+  $('#ofOn').setAttribute('aria-pressed', !!o.on); $('#ofPct').value = o.pct || '';
+  const mio = 'mio' in o ? !!o.mio : !!o.txt; $('#ofMio').setAttribute('aria-pressed', mio); $('#ofTxt').value = mio ? o.txt || '' : '';
   $('#ofCat').innerHTML = '<option value="">Toda la carta</option>' + cats().filter(c => !norm(c).startsWith('ajuste') && !norm(c).startsWith('arma')).map(c => `<option${norm(c)===norm(o.cat||'')?' selected':''}>${esc(c)}</option>`).join('');
   const ds = Array.isArray(o.dias) ? o.dias.map(Number) : [];
   $('#ofDias').innerHTML = DIAS.map((d,k) => `<button type="button" class="chip press" data-dia="${k}" aria-pressed="${ds.includes(k)}">${d}</button>`).join('');
+  verOf();
   const d = parseJSON(String((ajuste('Delivery') || {}).d || '{}'), {}) || {};
   $('#dlBase').value = d.base || 1500; $('#dlKm').value = d.km || 500; $('#dlMax').value = d.max || 30;
   $('#dlPos').value = d.lat ? `${d.lat}, ${d.lng}` : '';
   paintVid();
 }
-$('#ofOn').onclick = () => $('#ofOn').setAttribute('aria-pressed', $('#ofOn').getAttribute('aria-pressed') !== 'true');
-$('#ofDias').onclick = e => { const b = e.target.closest('[data-dia]'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+/* el aviso se escribe solo con lo que de verdad hace la oferta, y se ve cómo queda antes de guardar */
+const rebaja = (p, pct) => Math.round(p * (1 - pct/100) / 10) * 10;   // igual que en la carta
+const DIAL = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'], puesto = id => $(id).getAttribute('aria-pressed') === 'true';
+function leeOf(){ const pct = Math.min(99, parseInt($('#ofPct').value.replace(/[^0-9]/g,''), 10) || 0), cat = $('#ofCat').value, dias = [...document.querySelectorAll('#ofDias [aria-pressed="true"]')].map(b => +b.dataset.dia);
+  const orden = [1,2,3,4,5,6,0].filter(k => dias.includes(k)).map(k => DIAL[k]), todos = !dias.length || dias.length === 7;
+  const cuando = todos ? '' : orden.length > 1 ? orden.slice(0,-1).join(', ') + ' y ' + orden[orden.length-1].toLowerCase() : orden[0];
+  const auto = pct ? `${cuando ? cuando + ': ' : ''}${pct}% menos en ${cat ? cat.toLowerCase() : 'toda la carta'}` : '';
+  return {on: puesto('#ofOn'), pct, cat, dias, todos, cuando, auto, mio: puesto('#ofMio'), txt: puesto('#ofMio') ? $('#ofTxt').value.trim().slice(0,80) : auto.slice(0,80)}; }
+function verOf(){ const o = leeOf(), box = $('#ofVer'); $('#ofTxtF').hidden = !o.mio;
+  if (!o.pct) { box.innerHTML = '<small>Pon el % de descuento para ver cómo queda.</small>'; return; }
+  const ej = products().find(r => r.id !== 'arma' && !no(r.ver) && Number(r.p) && (!o.cat || norm(r.cat) === norm(o.cat))), nums = (o.txt.match(/(\d+)\s*%/g) || []).map(x => parseInt(x, 10));
+  const cuidado = o.mio && nums.length && !nums.includes(o.pct) ? `Tu aviso dice ${nums[0]}%, pero la oferta descuenta ${o.pct}%.` : '';
+  box.innerHTML = `<small>Así se verá en la carta</small><span class="pill">${esc(o.txt || o.auto)}</span>
+    ${ej ? `<p>${esc(ej.n)}: <s>${fmt(ej.p)}</s> <b>${fmt(rebaja(Number(ej.p), o.pct))}</b></p>` : '<p>No hay productos en esa categoría.</p>'}
+    <p>${o.todos ? 'Vale <b>todos los días</b>, hasta que la apagues.' : `Vale los días: <b>${esc(o.cuando.toLowerCase())}</b>.`}${o.on ? '' : ' Ahora está <b>apagada</b>.'}</p>${cuidado ? `<p class="ojo">⚠️ ${cuidado}</p>` : ''}`; }
+['#ofPct','#ofTxt'].forEach(x => $(x).addEventListener('input', verOf)); $('#ofCat').addEventListener('change', verOf);
+$('#ofMio').onclick = () => { const v = !puesto('#ofMio'); if (v && !$('#ofTxt').value) $('#ofTxt').value = leeOf().auto; $('#ofMio').setAttribute('aria-pressed', v); verOf(); };
+$('#ofOn').onclick = () => { $('#ofOn').setAttribute('aria-pressed', !puesto('#ofOn')); verOf(); };
+$('#ofDias').onclick = e => { const b = e.target.closest('[data-dia]'); if (b) { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); verOf(); } };
 $('#saveOf').onclick = async () => {
-  const pct = parseInt($('#ofPct').value.replace(/[^0-9]/g,''), 10) || 0, on = $('#ofOn').getAttribute('aria-pressed') === 'true';
+  const {on, pct, cat, dias, txt, mio} = leeOf();
   if (on && (pct < 1 || pct > 80)) { say('Escribe un descuento entre 1 y 80 %', 'err'); return; }
-  const dias = [...document.querySelectorAll('#ofDias [aria-pressed="true"]')].map(b => +b.dataset.dia);
-  setAjuste('Oferta', JSON.stringify({on, txt: $('#ofTxt').value.trim().slice(0,80), pct, cat: $('#ofCat').value, dias}));
+  if (on && $('#ofVer .ojo') && !confirm($('#ofVer .ojo').textContent + ' ¿Guardar igual?')) return;
+  setAjuste('Oferta', JSON.stringify({on, txt, pct, cat, dias, mio}));
   await persist('Guardando oferta').catch(() => {});
 };
 $('#saveDl').onclick = async () => {
