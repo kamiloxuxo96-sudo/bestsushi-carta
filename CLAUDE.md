@@ -20,6 +20,7 @@ Cada commit a la rama `main` se publica solo en 1–2 minutos. No hay que tocar 
 - **Cambios en promos:** al abrir una promo, el cliente agrega hasta 3 cambios de la tabla `Extras promociones` (qué cambio + en qué parte de la promo); se suman al precio y van en el texto de la línea.
 - **Oferta del día:** fila de Ajustes `Oferta` = JSON `{on, txt, pct, cat, dias}`; rebaja los precios de esa categoría (o toda la carta) los días marcados, muestra el precio tachado y un aviso flotante.
 - Todo esto se edita en el panel, pestaña **Hoy**.
+- **Horario:** filas de Ajustes `Turnos` (`12:30-14:30, 17:00-22:30`, manda sobre `HOURS.turnos` de `menu.js`), `Hoy estamos` y `Abierto el` (fecha en que se puso Abierto a mano: solo vale ese día y hasta el último cierre; Cerrado queda hasta que lo cambien). `Horario` es solo un resumen para versiones anteriores. La carta calcula el estado en `estadoAhora()`.
 - No pongas la clave del panel en ningún archivo del repositorio.
 
 ## Archivos
@@ -35,7 +36,7 @@ Cada commit a la rama `main` se publica solo en 1–2 minutos. No hay que tocar 
 - **Agregar un producto:** copia uno de la misma categoría, dale un `id` nuevo y único (ej. `e12`), nombre, precio y descripción.
 - **Cambiar el Roll del mes:** en `FEATURED`, el primer elemento es el Roll del mes: `['id-del-producto','nombre-foto','Roll del mes']`. La cuenta regresiva de días es automática.
 - **Sugerencias del carrito ("¿Le sumas algo?"):** en `menu.js`, lista `SUGERIDOS`: `['id','opción','nombre corto']`. Solo aparecen si el cliente aún no los tiene en el pedido.
-- **Horario:** `HOURS` (días: 0=domingo, 1=lunes … 6=sábado; horas `'HH:MM'`).
+- **Horario:** los turnos se cambian en el panel; en `menu.js`, `HOURS` es el respaldo (días: 0=domingo, 1=lunes … 6=sábado; `turnos` = `[abre, cierra]` en `'HH:MM'`).
 - **WhatsApp:** `WA_NUMBER` con código de país, sin `+` ni espacios.
 
 ## Fotos

@@ -533,10 +533,10 @@ document.addEventListener('DOMContentLoaded', function(){ var f = document.getEl
     <span class="wd" role="img" aria-label="Bestsushi"></span>
     <p class="tg">El mejor sushi <span>de Paredones</span></p>
     <div class="vid" id="iniVid" hidden></div>
-    <div class="hoyinfo"><div id="iniStatus"><small>Hoy</small><b><i></i><span id="iniStatusTxt">Mar a Dom · 17:00–22:30</span></b></div><div><small>Pedidos</small><b>Retiro y delivery</b></div></div>
+    <div class="hoyinfo"><div id="iniStatus"><small>Hoy</small><b><i></i><span id="iniStatusTxt">Mar a Dom</span></b></div><div><small>Pedidos</small><b>Retiro y delivery</b></div></div>
     <button class="go press" type="button" id="iniGo" onclick="try{sessionStorage.setItem('bs-inicio','1')}catch(e){};document.documentElement.classList.remove('intro-on')">Ver la carta<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <nav class="redes" aria-label="Contacto y redes"><a class="press wa" href="https://wa.me/56937415423?text=Hola%2C%20tengo%20una%20consulta" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.6 8.6 0 1 1 8 19.3z"/><path d="M9.2 8.2c-.9.9-.5 2.700 1.300 4.500s3.600 2.200 4.500 1.300l.5-.6-1.900-1.300-.9.700c-.8-.3-1.500-1-1.800-1.800l.7-.9-1.300-1.900z" fill="currentColor" stroke="none"/></svg>Escríbenos</a><a class="press sq" href="https://instagram.com/bestsushi.cl" target="_blank" rel="noopener" aria-label="Instagram de Bestsushi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg></a><a class="press sq" href="https://www.facebook.com/bestsushi.cl" target="_blank" rel="noopener" aria-label="Facebook de Bestsushi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M16 4.5h-1.5A3.5 3.5 0 0 0 11 8v12M7.5 12h7.5"/></svg></a></nav>
-    <button class="go2 press" type="button" id="iniDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>¿Cuánto me sale el delivery?<small>Toca tu casa en el mapa y te decimos el precio</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="go2 press" type="button" id="iniDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Cotiza tu delivery aquí<small>Toca tu casa en el mapa y te decimos el precio</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
 </div>
 
@@ -630,7 +630,7 @@ document.addEventListener('DOMContentLoaded', function(){ var f = document.getEl
 <section class="sheet" id="dl" role="dialog" aria-modal="true" aria-labelledby="dlH" hidden>
   <button class="close press" type="button" data-close aria-label="Cerrar">✕</button>
   <div class="grab"></div>
-  <div class="sh-scroll"><h3 class="c-h" id="dlH">¿Cuánto me sale el delivery?</h3>
+  <div class="sh-scroll"><h3 class="c-h" id="dlH">Cotiza tu delivery</h3>
     <p class="small" style="margin:0" id="dlInfo">Toca tu casa en el mapa o usa tu ubicación.</p>
     <div class="dl-map" id="dlMap"></div>
     <div class="dl-res" id="dlRes" hidden></div>
@@ -652,12 +652,14 @@ const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,''
 const isYes = v => /^(si|x|true|verdadero|1|ok|✓|✔)/.test(norm(v));
 const isNo = v => /^(no|false|falso|0)$/.test(norm(v));
 const toNum = v => typeof v === 'number' ? Math.round(v) : (parseInt(String(v ?? '').replace(/[^0-9]/g,''), 10) || 0);
-const SETTINGS = {estado:'', aviso:'', deliv:null, oferta:null, video:''};
+const SETTINGS = {estado:'', abiertoEl:'', turnos:null, aviso:'', deliv:null, oferta:null, video:''};
 function applySettings(r){   // filas con Categoría "Ajustes"
   const key = norm(r.n), val = String(r.d ?? '').trim();
   if (key.startsWith('hoy') || key.startsWith('estado')) { const v = norm(val); SETTINGS.estado = v.startsWith('abiert') ? 'abierto' : v.startsWith('cerrad') ? 'cerrado' : ''; }
   else if (key.startsWith('horario')) { const t = val.match(/(\d{1,2})(?:[:.h](\d{2}))?\D+(\d{1,2})(?:[:.h](\d{2}))?/);
     if (t) { const f = (h,mm) => String(+h).padStart(2,'0') + ':' + (mm || '00'); HOURS.open = f(t[1],t[2]); HOURS.close = f(t[3],t[4]); } }
+  else if (key.startsWith('turnos')) { const t = (val.match(/\d{2}:\d{2}-\d{2}:\d{2}/g) || []).map(x => x.split('-')); if (t.length) SETTINGS.turnos = t; }   // "12:30-14:30, 17:00-22:30"
+  else if (key.startsWith('abierto el')) SETTINGS.abiertoEl = val;
   else if (key.startsWith('aviso')) SETTINGS.aviso = val;
   else if (key.startsWith('delivery')) { try { const o = JSON.parse(val); if (o && typeof o === 'object') SETTINGS.deliv = o; } catch(e) {} }
   else if (key.startsWith('oferta')) { try { const o = JSON.parse(val); if (o && typeof o === 'object') SETTINGS.oferta = o; } catch(e) {} }
@@ -752,16 +754,27 @@ const pic = p => /^https?:/.test(p) ? p : IMG + p + '.jpg';   // fotos del repo 
 const lp = l => l.px || ITEMS[l.id].p;   // precio unitario de la línea (con agregados)
 const photoStyle = i => pics(i).length ? `background-image:url('${pic(pics(i)[0])}')` : '';
 
-/* estado abierto/cerrado */
+/* estado abierto/cerrado: sigue los turnos solo y se actualiza cada medio minuto con la carta abierta */
+function estadoAhora(now){
+  const min = h => { const [a,b] = h.split(':').map(Number); return a*60 + b; }, d = now.getDay(), m = now.getHours()*60 + now.getMinutes();
+  const T = SETTINGS.turnos || HOURS.turnos || [[HOURS.open, HOURS.close]];
+  if (SETTINGS.estado === 'cerrado') return {open:false, txt:'Cerrado por hoy'};
+  const hoy = HOURS.days.includes(d), t = hoy && T.find(([a,b]) => m >= min(a) && m < min(b));
+  if (t) return {open:true, txt:`Abierto · hasta las ${t[1]}`};
+  if (SETTINGS.estado === 'abierto' && SETTINGS.abiertoEl === fechaDe(now) && (!hoy || m < min(T[T.length-1][1]))) return {open:true, txt:'Abierto ahora'};   // a mano: vale ese día, hasta el último cierre
+  const sig = hoy && T.find(([a]) => m < min(a));
+  if (sig) return {open:false, txt: sig === T[0] ? `Abre hoy ${sig[0]}` : `Cerrado · abre a las ${sig[0]}`};
+  let k = 1; while (k < 7 && !HOURS.days.includes((d + k) % 7)) k++;
+  return {open:false, txt:`Cerrado · abre ${k === 1 ? 'mañana' : 'el ' + ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][(d + k) % 7]} ${T[0][0]}`};
+}
+const fechaDe = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function pintaEstado(){
+  const e = estadoAhora(new Date());
+  [['#status','#statusTxt'],['#iniStatus','#iniStatusTxt']].forEach(([c,t]) => { $(c).classList.toggle('closed', !e.open); if ($(t).textContent !== e.txt) $(t).textContent = e.txt; });
+}
 (function(){
-  const now = new Date(), d = now.getDay(), m = now.getHours()*60 + now.getMinutes();
-  const [oh,om] = HOURS.open.split(':').map(Number), [ch,cm] = HOURS.close.split(':').map(Number);
-  const forced = SETTINGS.estado;   // 'abierto' / 'cerrado' desde la planilla; si no, automático
-  const open = forced === 'abierto' ? true : forced === 'cerrado' ? false : (HOURS.days.includes(d) && m >= oh*60+om && m < ch*60+cm);
-  $('#statusTxt').textContent = forced === 'cerrado' ? 'Cerrado por hoy' : open ? `Abierto · hasta las ${HOURS.close}` : (HOURS.days.includes(d) && m < oh*60+om ? `Abre hoy ${HOURS.open}` : `Cerrado · Mar a Dom ${HOURS.open}`);
-  if (!open) $('#status').classList.add('closed');
-  $('#iniStatusTxt').textContent = $('#statusTxt').textContent; if (!open) $('#iniStatus').classList.add('closed');
-  const aviso = SETTINGS.aviso || (forced === 'cerrado' ? 'Hoy no estamos atendiendo. ¡Te esperamos pronto!' : '');
+  pintaEstado(); setInterval(pintaEstado, 30000);
+  const aviso = SETTINGS.aviso || (SETTINGS.estado === 'cerrado' ? 'Hoy no estamos atendiendo. ¡Te esperamos pronto!' : '');
   if (aviso) { const b = $('#aviso'); b.textContent = aviso; b.hidden = false; }
 })();
 
@@ -772,66 +785,83 @@ const photoStyle = i => pics(i).length ? `background-image:url('${pic(pics(i)[0]
   let W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), running = true, ripples = [];
   function size(){ W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }   // el agua es toda la pantalla
   size(); addEventListener('resize', size);
-  let lastScroll = 0, tick = 0, C = '255,255,255', M = 1; const col = a => `rgba(${C},${a*M})`;   // color y fuerza del trazo
+  let lastScroll = 0, tick = 0, costo = 0, par = 0;
   addEventListener('scroll', () => { lastScroll = performance.now(); if (reduce) frame(); }, {passive:true});
-  const N = 16, SEG = 7;
+  const N = 18, SEG = 6.2, AZUL = '#1B5FD4';
+  const tela = document.createElement('canvas'), tx = tela.getContext('2d');   // cada koi se dibuja sólido aquí y se pasa a la página con transparencia
   function makeKoi(s){ const k = {x:Math.random()*W, y:Math.random()*H*0.8, a:Math.random()*6.28, v:0.7+Math.random()*0.4, s, t:Math.random()*100, pts:[], flee:0};
     for (let i=0;i<N;i++) k.pts.push({x:k.x - Math.cos(k.a)*SEG*s*i, y:k.y - Math.sin(k.a)*SEG*s*i}); return k; }
-  const kois = [makeKoi(1.35), makeKoi(1.05), makeKoi(0.8)], MAN = [[[1,0,7,5],[6,3,9,7],[11,-1,6,5]],[[3,-3,9,6],[9,2,8,6]],[[0,0,6,6],[7,-3,10,6],[12,0,5,4]]];
+  const kois = [makeKoi(1.35), makeKoi(1.05), makeKoi(0.8)], MAN = [[[1,0,6,6],[6,-3,12,8],[12,2,10,6]],[[0,0,6,5],[5,3,10,8],[11,-1,12,6]],[[4,0,12,9],[10,-2,8,6],[14,0,6,4]]];
   kois.forEach((k,i) => { k.man = MAN[i]; });
   function step(k){
     k.t += 0.016;
     // deriva suave + vuelve hacia el centro si se acerca al borde
     const cx = W/2 - k.x, cy = H*0.45 - k.y, toC = Math.atan2(cy, cx), d = Math.hypot(cx, cy);
-    let turn = Math.sin(k.t*0.9 + k.s*3) * 0.025;
-    if (d > Math.min(W,H)*0.42) turn += Math.sign(Math.sin(toC - k.a)) * 0.03;
-    if (lure && performance.now() - lure.t < 1600 && !k.flee){ const la = Math.atan2(lure.y - k.y, lure.x - k.x); turn += Math.sin(la - k.a) * 0.09 * k.s; }
+    let turn = Math.sin(k.t*0.9 + k.s*3) * 0.008;
+    if (d > Math.min(W,H)*0.42) turn += Math.sign(Math.sin(toC - k.a)) * 0.011;
+    if (lure && performance.now() - lure.t < 1600 && !k.flee){ const la = Math.atan2(lure.y - k.y, lure.x - k.x); turn += Math.sin(la - k.a) * 0.03; }
+    if (k.flee > .1) turn += Math.sin(k.fa - k.a) * 0.07;
     k.a += turn; const sp = k.v * (1 + k.flee*2.2 + (lure && performance.now() - lure.t < 1600 ? 0.6 : 0)); k.flee = k.flee > 0.02 ? k.flee*0.96 : 0;
     k.x += Math.cos(k.a)*sp; k.y += Math.sin(k.a)*sp;
     k.pts[0].x = k.x; k.pts[0].y = k.y;
     for (let i=1;i<N;i++){ const p = k.pts[i], q = k.pts[i-1], dx = p.x-q.x, dy = p.y-q.y, L = Math.hypot(dx,dy)||1, g = SEG*k.s;
       p.x = q.x + dx/L*g; p.y = q.y + dy/L*g; }
   }
-  // cuerpo visto desde arriba: cabeza redonda, lomo ancho, cola fina; ondea más hacia la cola
-  function width(i,s){ const u = i/(N-1); return (u < .3 ? 7.4 + 4.8*Math.sin(u/.3*1.5708) : 12.2*Math.pow(Math.max(0, Math.cos((u-.3)/.7*1.5708)), .85) + 1.7) * s; }
-  function curva(p, i0){ for (let i=i0;i<p.length-1;i++) ctx.quadraticCurveTo(p[i][0], p[i][1], (p[i][0]+p[i+1][0])/2, (p[i][1]+p[i+1][1])/2); const e = p[p.length-1]; ctx.lineTo(e[0], e[1]); }
-  function draw(k){
-    const S = [], A = [], L = [], R = [], s = k.s;
-    for (let i=0;i<N;i++){ const o = k.pts[Math.max(i-1,0)], q = k.pts[Math.min(i+1,N-1)], a = Math.atan2(o.y-q.y, o.x-q.x), u = i/(N-1), m = Math.sin(k.t*4.6 - i*.42)*u*u*7*s;
+  // koi visto desde arriba: cabeza corta, lomo ancho adelante, cola fina que termina en un velo largo
+  const width = i => { const u = i/(N-1); return u < .32 ? 6.2 + 4.8*Math.sin(u/.32*1.5708) : 1.9 + 9.1*Math.pow(Math.cos((u-.32)/.68*1.5708), 1.15); };
+  function curva(g, p, i0){ for (let i=i0;i<p.length-1;i++) g.quadraticCurveTo(p[i][0], p[i][1], (p[i][0]+p[i+1][0])/2, (p[i][1]+p[i+1][1])/2); const e = p[p.length-1]; g.lineTo(e[0], e[1]); }
+  function draw(g, k, linea){
+    const S = [], A = [], s = k.s;
+    for (let i=0;i<N;i++){ const o = k.pts[Math.max(i-1,0)], q = k.pts[Math.min(i+1,N-1)], a = Math.atan2(o.y-q.y, o.x-q.x), u = i/(N-1), m = Math.sin(k.t*4.2 - i*.36)*u*u*7*s;
       S.push([k.pts[i].x - Math.sin(a)*m, k.pts[i].y + Math.cos(a)*m]); }
-    for (let i=0;i<N;i++){ const o = S[Math.max(i-1,0)], q = S[Math.min(i+1,N-1)], a = Math.atan2(o[1]-q[1], o[0]-q[0]), w = width(i,s); A.push(a);
-      L.push([S[i][0] - Math.sin(a)*w, S[i][1] + Math.cos(a)*w]); R.push([S[i][0] + Math.sin(a)*w, S[i][1] - Math.cos(a)*w]); }
+    for (let i=0;i<N;i++){ const o = S[Math.max(i-1,0)], q = S[Math.min(i+1,N-1)]; A.push(Math.atan2(o[1]-q[1], o[0]-q[0])); }
     const at = (i, dx, dy) => { const c = Math.cos(A[i]), n = Math.sin(A[i]); return [S[i][0] + c*dx*s - n*dy*s, S[i][1] + n*dx*s + c*dy*s]; };   // dx hacia adelante, dy al costado
-    ctx.lineJoin = ctx.lineCap = 'round'; ctx.lineWidth = 1.6; ctx.strokeStyle = col(.72);
-    const aleta = (i, sg, b, largo, ancho, abre) => { const p0 = at(i, b, sg*(width(i,1)-1)), c1 = at(i, b-largo*.1, sg*(width(i,1)+ancho)), t = at(i, b-largo-abre*4, sg*(width(i,1)+ancho*.86+abre*3)), c2 = at(i, b-largo*.72, sg*(width(i,1)+1)), p1 = at(i, b-8, sg*(width(i,1)-1));
-      ctx.beginPath(); ctx.moveTo(p0[0],p0[1]); ctx.quadraticCurveTo(c1[0],c1[1],t[0],t[1]); ctx.quadraticCurveTo(c2[0],c2[1],p1[0],p1[1]); ctx.fillStyle = col(.16); ctx.fill(); ctx.stroke();
-      const r1 = at(i, b-3, sg*width(i,1)), r2 = at(i, b-largo*.7, sg*(width(i,1)+ancho*.66)); ctx.beginPath(); ctx.moveTo(r1[0],r1[1]); ctx.lineTo(r2[0],r2[1]); ctx.globalAlpha = .5; ctx.stroke(); ctx.globalAlpha = 1; };
-    const bate = Math.sin(k.t*3.2); aleta(4, 1, 5, 17, 15, bate); aleta(4, -1, 5, 17, 15, bate); aleta(9, 1, 3, 10, 7, bate*.5); aleta(9, -1, 3, 10, 7, bate*.5);
-    // cola: dos velos que siguen el vaivén
-    const c0 = S[N-1], ca = A[N-1] + Math.PI, vaiven = Math.sin(k.t*4.6 - N*.42 - .7)*.4, pt = (r, a) => [c0[0] + Math.cos(ca+a)*r*s, c0[1] + Math.sin(ca+a)*r*s];
-    [1,-1].forEach(sg => { const p1 = pt(17, sg*.62+vaiven*.4), p2 = pt(34, sg*.42+vaiven), p3 = pt(17, sg*.12+vaiven*.7); ctx.beginPath(); ctx.moveTo(c0[0],c0[1]); ctx.quadraticCurveTo(p1[0],p1[1],p2[0],p2[1]); ctx.quadraticCurveTo(p3[0],p3[1],c0[0],c0[1]); ctx.fillStyle = col(.16); ctx.fill(); ctx.stroke(); });
-    // cuerpo
-    const nar = at(0, 9, 0), h1 = at(0, 8.5, 6), h2 = at(0, 8.5, -6);
-    ctx.beginPath(); ctx.moveTo(nar[0],nar[1]); ctx.quadraticCurveTo(h1[0],h1[1],L[0][0],L[0][1]); curva(L, 1); ctx.lineTo(R[N-1][0],R[N-1][1]); curva(R.slice().reverse(), 1); ctx.quadraticCurveTo(h2[0],h2[1],nar[0],nar[1]); ctx.closePath();
-    ctx.fillStyle = col(.13); ctx.fill(); ctx.stroke();
-    // manchas y lomo
-    ctx.save(); ctx.clip(); ctx.fillStyle = col(.3); k.man.forEach(m => { const c = at(m[0], 0, m[1]); ctx.beginPath(); ctx.ellipse(c[0], c[1], m[2]*s, m[3]*s, A[m[0]], 0, 6.28); ctx.fill(); }); ctx.restore();
-    ctx.beginPath(); ctx.moveTo(S[5][0],S[5][1]); curva(S.slice(5, 12), 1); ctx.lineWidth = 2.4; ctx.strokeStyle = col(.42); ctx.stroke();
-    // ojos y bigotes
-    ctx.fillStyle = col(.95); [1,-1].forEach(sg => { const o = at(0, 2.5, sg*5.4); ctx.beginPath(); ctx.arc(o[0], o[1], 1.25*s, 0, 6.28); ctx.fill();
-      const b = at(0, 7.5, sg*3), b2 = at(0, 12, sg*7.5); ctx.beginPath(); ctx.moveTo(b[0],b[1]); ctx.lineTo(b2[0],b2[1]); ctx.lineWidth = 1; ctx.strokeStyle = col(.55); ctx.stroke(); });
+    const L = [], R = []; for (let i=0;i<N;i++){ L.push(at(i, 0, width(i))); R.push(at(i, 0, -width(i))); }
+    const q = (a, b) => g.quadraticCurveTo(a[0], a[1], b[0], b[1]), a0 = p => g.moveTo(p[0], p[1]);
+    g.lineJoin = g.lineCap = 'round'; g.strokeStyle = linea; const fino = () => { g.lineWidth = .8; g.globalAlpha = .55; g.stroke(); g.globalAlpha = 1; }, velo = () => { g.fillStyle = '#DCE8FB'; g.fill(); g.lineWidth = 1.4; g.stroke(); };
+    // cola: dos lóbulos largos con rayos, atrasados respecto del cuerpo
+    const e = N-1, w1 = Math.sin(k.t*4.2 - N*.36 - .5)*9, w2 = Math.sin(k.t*4.2 - N*.36 - 1.2)*15;
+    g.beginPath(); a0(at(e, 6, 2)); q(at(e, -7, 9+w1*.6), at(e, -31, 17+w2)); q(at(e, -27, 9+w2*.9), at(e, -19, w2*.6)); q(at(e, -27, -9+w2*.9), at(e, -31, -17+w2)); q(at(e, -7, -9+w1*.6), at(e, 6, -2)); velo();
+    g.beginPath(); [-.8,-.45,.45,.8].forEach(f => { a0(at(e, 0, f*1.5)); q(at(e, -12, f*8+w1*.7), at(e, -20-Math.abs(f)*9, f*15+w2*.9)); }); fino();
+    // aletas: abanicos con rayos, los de adelante reman
+    const aleta = (i, d, largo, abre) => { const b = width(i) - 1.5, pt = (r, a) => at(i, -Math.cos(a)*r, d*(b + Math.sin(a)*r)); g.beginPath(); a0(at(i, 5, d*b)); q(pt(largo*.75, abre+.75), pt(largo, abre+.28)); q(pt(largo*1.12, abre-.12), pt(largo*.86, abre-.42)); q(pt(largo*.4, abre-.5), at(i, -6, d*b)); velo();
+      g.beginPath(); [.12,-.16].forEach(f => { a0(at(i, 0, d*b)); const z = pt(largo*.9, abre+f); g.lineTo(z[0], z[1]); }); fino(); };
+    const rema = Math.sin(k.t*2.6)*.16; [1,-1].forEach(d => { aleta(4, d, 21, .95 + rema*d); aleta(10, d, 11, .7 + rema*d*.6); });
+    // cuerpo sólido
+    const B = new Path2D(), qb = (a, b) => B.quadraticCurveTo(a[0], a[1], b[0], b[1]), n0 = at(0, 8, 0); B.moveTo(n0[0], n0[1]); qb(at(0, 7.6, 5), L[0]); curva(B, L, 1); B.lineTo(R[e][0], R[e][1]); curva(B, R.slice().reverse(), 1); qb(at(0, 7.6, -5), n0); B.closePath();
+    g.fillStyle = '#fff'; g.fill(B);
+    g.save(); g.clip(B);
+    // manchas de koi: bordes irregulares
+    g.fillStyle = AZUL; k.man.forEach((m, n) => { g.beginPath(); for (let j=0;j<=10;j++){ const t = j/10*6.283, r = 1 + .2*Math.sin(t*3 + n*2 + s*5), c = at(m[0], Math.cos(t)*m[2]*r, m[1] + Math.sin(t)*m[3]*r); j ? g.lineTo(c[0], c[1]) : a0(c); } g.fill(); });
+    // escamas en el lomo
+    g.lineWidth = .7; g.globalAlpha = .38; g.strokeStyle = '#7FA6E8'; g.beginPath(); for (let i=4;i<N-3;i++) for (let j=-1;j<=1;j++){ const y = (j + (i%2)*.5)*5.4; if (Math.abs(y) > width(i)-2.5) continue; a0(at(i, 1.6, y-2.6)); g.lineTo(...at(i, -1.8, y)); g.lineTo(...at(i, 1.6, y+2.6)); } g.stroke();   // un solo trazo: más liviano
+    g.globalAlpha = 1; g.restore();
+    g.strokeStyle = linea; g.lineWidth = 1.5; g.stroke(B);
+    // aleta del lomo
+    const D = [6,7,8,9,10,11,12].map(i => at(i, 0, Math.sin(k.t*4.2 - i*.36)*1.6)); g.beginPath(); a0(D[0]); curva(g, D, 1); g.lineWidth = 2.6*s; g.strokeStyle = '#9DBDF0'; g.stroke();
+    // agallas, ojos a los lados y bigotes cortos hacia atrás
+    g.strokeStyle = AZUL; g.lineWidth = .9; [1,-1].forEach(d => { g.globalAlpha = .5; g.beginPath(); a0(at(2, 2, d*8.6)); q(at(2, -2.5, d*6), at(2, -1.5, d*2.5)); g.stroke(); g.globalAlpha = 1;
+      const o = at(0, 1.5, d*5.2); g.beginPath(); g.arc(o[0], o[1], 1.3*s, 0, 6.28); g.fillStyle = '#0B2A6B'; g.fill(); });
+    g.strokeStyle = linea; g.lineWidth = 1; [1,-1].forEach(d => { g.beginPath(); a0(at(0, 6.2, d*3.4)); q(at(0, 7, d*7), at(0, 3.5, d*8.6)); g.stroke(); });
   }
-  function paint(y0, y1, c, m){ if (y1 <= y0) return; C = c; M = m; ctx.save(); ctx.beginPath(); ctx.rect(0, y0, W, y1 - y0); ctx.clip();
-    ripples.forEach(r => { const a = Math.max(0, 1 - r.r/r.max); ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.28); ctx.strokeStyle = col(0.5*a); ctx.lineWidth = 1.4; ctx.stroke();
-      if (r.r > 18){ ctx.beginPath(); ctx.arc(r.x, r.y, r.r-18, 0, 6.28); ctx.strokeStyle = col(0.25*a); ctx.stroke(); } });
-    kois.forEach(draw); ctx.restore(); }
+  function paint(y0, y1, c, linea, fuerza){ if (y1 <= y0) return; ctx.save(); ctx.beginPath(); ctx.rect(0, y0, W, y1 - y0); ctx.clip(); const col = a => `rgba(${c},${a})`;
+    ripples.forEach(r => { const a = Math.max(0, 1 - r.r/r.max); ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, 6.28); ctx.strokeStyle = col(0.4*a); ctx.lineWidth = 1.4; ctx.stroke();
+      if (r.r > 18){ ctx.beginPath(); ctx.arc(r.x, r.y, r.r-18, 0, 6.28); ctx.strokeStyle = col(0.2*a); ctx.stroke(); } });
+    kois.forEach(k => { let a = 1e4, b = 1e4, x = -1e4, y = -1e4; k.pts.forEach(p => { a = Math.min(a, p.x); b = Math.min(b, p.y); x = Math.max(x, p.x); y = Math.max(y, p.y); }); const m = 66*k.s; a = Math.floor(a - m); b = Math.floor(b - m); x += m; y += m;
+      if (x < 0 || a > W || y < y0 || b > y1) return;   // fuera de esta franja: no se dibuja
+      const w = Math.ceil(x - a), h = Math.ceil(y - b); dt = Math.min(1.25, dpr); if (tela.width < w*dt || tela.height < h*dt) { tela.width = Math.max(tela.width, w*dt); tela.height = Math.max(tela.height, h*dt); }
+      tx.setTransform(1,0,0,1,0,0); tx.clearRect(0, 0, w*dt+2, h*dt+2); tx.setTransform(dt,0,0,dt,-a*dt,-b*dt); draw(tx, k, linea);
+      ctx.globalAlpha = fuerza; ctx.drawImage(tela, 0, 0, w*dt, h*dt, a, b, w, h); ctx.globalAlpha = 1; });
+    ctx.restore(); }
   function frame(){
     const b = Math.max(0, Math.min(H, pond.getBoundingClientRect().bottom));   // hasta dónde llega la portada azul en la pantalla
     // bajo la portada: mientras el cliente desliza no se dibuja (scroll fluido en el teléfono) y nadan a media velocidad
     if (!reduce && running && b === 0 && (performance.now() - lastScroll < 220 || (++tick & 1))) { requestAnimationFrame(frame); return; }
-    ctx.clearRect(0,0,W,H);
+    // teléfono lento: se dibuja un cuadro sí y otro no, avanzando el doble
+    const lento = costo > 9 && !reduce; if (lento && (++par & 1)) { requestAnimationFrame(frame); return; }
+    const t0 = performance.now(); ctx.clearRect(0,0,W,H); if (lento) { ripples.forEach(r => { r.r += 2.2; }); kois.forEach(step); }
     ripples.forEach(r => { r.r += 2.2; }); ripples = ripples.filter(r => r.r < r.max); kois.forEach(step);
-    paint(0, b, '255,255,255', .82); paint(b, H, '27,95,212', .6);
+    paint(0, b, '255,255,255', '#FFFFFF', .42); paint(b, H, '27,95,212', AZUL, .62); costo += (performance.now() - t0 - costo) * .05;
     if (running && !reduce) requestAnimationFrame(frame);
   }
   let lure = null;
@@ -843,7 +873,7 @@ const photoStyle = i => pics(i).length ? `background-image:url('${pic(pics(i)[0]
     if (!onWater(e.target)) return;   // se puede tocar el agua en cualquier parte libre de la página
     const x = e.clientX, y = e.clientY;
     ripples.push({x, y, r:2, max:120});
-    kois.forEach(k => { const dx = k.x - x, dy = k.y - y; if (Math.hypot(dx,dy) < 220){ k.a = Math.atan2(dy, dx); k.flee = 1; } });
+    kois.forEach(k => { const dx = k.x - x, dy = k.y - y; if (Math.hypot(dx,dy) < 220){ k.fa = Math.atan2(dy, dx); k.flee = 1; } });
     if (reduce) frame();
   });
   document.addEventListener('visibilitychange', () => { const vis = !document.hidden; if (vis && !running){ running = true; if (!reduce) requestAnimationFrame(frame); } running = vis; });

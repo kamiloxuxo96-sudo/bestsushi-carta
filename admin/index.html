@@ -242,12 +242,18 @@ main{padding:14px 0 120px}
     <section id="tab-hoy" hidden>
       <div class="panel">
         <h2>¿Cómo estamos hoy?</h2>
-        <p class="h">Automático sigue el horario. Usa Abierto o Cerrado cuando abran antes o cierren antes, y después vuelve a Automático.</p>
+        <p class="h">En Automático la carta se abre y se cierra sola con estos turnos, de martes a domingo.</p>
         <div class="seg" id="estado"><button type="button" data-v="Automático">Automático</button><button type="button" data-v="Abierto">Abierto</button><button type="button" data-v="Cerrado">Cerrado</button></div>
+        <p class="h" style="margin:8px 0 0"><b>Abierto</b> vale solo por hoy, hasta la hora de cierre, y después vuelve a Automático. <b>Cerrado</b> queda así hasta que lo cambies.</p>
         <div class="hours" style="margin-top:6px">
-          <div class="fld"><label for="hOpen">Abrimos</label><input type="time" id="hOpen"></div>
+          <div class="fld"><label for="hOpen">Mediodía: abrimos</label><input type="time" id="hOpen"></div>
           <div class="fld"><label for="hClose">Cerramos</label><input type="time" id="hClose"></div>
         </div>
+        <div class="hours">
+          <div class="fld"><label for="hOpen2">Tarde: abrimos</label><input type="time" id="hOpen2"></div>
+          <div class="fld"><label for="hClose2">Cerramos</label><input type="time" id="hClose2"></div>
+        </div>
+        <p class="h" style="margin:0 0 6px">Si un turno no se trabaja, deja sus dos horas vacías.</p>
         <div class="fld"><label for="aviso">Aviso para los clientes</label><textarea id="aviso" rows="2" placeholder="Ej: Hoy abrimos a las 18:00"></textarea><small>Sale arriba de la carta. Déjalo vacío para no mostrar nada.</small></div>
         <div class="row-btns"><button class="btn btn-blue press" type="button" id="saveHoy">Guardar</button></div>
       </div>
@@ -556,13 +562,14 @@ function shrink(file, size = 900){
 
 /* ---------- hoy ---------- */
 const ajuste = name => rows.find(r => norm(r.cat).startsWith('ajuste') && norm(r.n).startsWith(norm(name).slice(0,4)));
+const fechaHoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 function fillHoy(){
-  const e = ajuste('Hoy estamos'), h = ajuste('Horario'), a = ajuste('Aviso');
-  const ev = norm(e && e.d); setEstado(ev.startsWith('abiert') ? 'Abierto' : ev.startsWith('cerrad') ? 'Cerrado' : 'Automático');
-  const t = String(h && h.d || '').match(/(\d{1,2})(?:[:.h](\d{2}))?\D+(\d{1,2})(?:[:.h](\d{2}))?/);
-  const f = (H,M) => String(+H).padStart(2,'0') + ':' + (M || '00');
-  $('#hOpen').value = t ? f(t[1],t[2]) : (typeof HOURS !== 'undefined' ? HOURS.open : '17:00');
-  $('#hClose').value = t ? f(t[3],t[4]) : (typeof HOURS !== 'undefined' ? HOURS.close : '22:30');
+  const e = ajuste('Hoy estamos'), a = ajuste('Aviso');
+  const ev = norm(e && e.d), vale = (ajuste('Abierto el') || {}).d === fechaHoy();
+  setEstado(ev.startsWith('abiert') && vale ? 'Abierto' : ev.startsWith('cerrad') ? 'Cerrado' : 'Automático');
+  const g = String((ajuste('Turnos') || {}).d || '').match(/\d{2}:\d{2}-\d{2}:\d{2}/g), T = g ? g.map(x => x.split('-')) : (typeof HOURS !== 'undefined' && HOURS.turnos) || [];
+  const uno = T.length === 1 && T[0][0] >= '16:00' ? [['',''], T[0]] : T;   // un solo turno de tarde va en la fila de tarde
+  [['#hOpen','#hClose'],['#hOpen2','#hClose2']].forEach(([a1,b1],k) => { const t = uno[k] || ['','']; $(a1).value = t[0]; $(b1).value = t[1]; });
   $('#aviso').value = a ? (a.d || '') : '';
   fillExtrasHoy();
 }
@@ -676,8 +683,12 @@ $('#saveVid').onclick = async () => {
 function setEstado(v){ document.querySelectorAll('#estado button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
 $('#estado').onclick = e => { const b = e.target.closest('button'); if (b) setEstado(b.dataset.v); };
 $('#saveHoy').onclick = async () => {
-  const estado = $('#estado [aria-pressed="true"]').dataset.v, horario = `${$('#hOpen').value} - ${$('#hClose').value}`, aviso = $('#aviso').value.trim();
-  [['Hoy estamos',estado],['Horario',horario],['Aviso',aviso]].forEach(([n,v]) => { const r = ajuste(n); if (r) r.d = v; else rows.unshift({cat:'Ajustes', n, d:v}); });
+  const estado = $('#estado [aria-pressed="true"]').dataset.v, aviso = $('#aviso').value.trim();
+  const T = [[$('#hOpen').value, $('#hClose').value], [$('#hOpen2').value, $('#hClose2').value]].filter(t => t[0] || t[1]);
+  if (!T.length) { say('Pon al menos un turno', 'err'); return; }
+  if (T.some(t => !t[0] || !t[1] || t[0] >= t[1]) || (T[1] && T[1][0] < T[0][1])) { say('Revisa las horas: cada turno abre antes de cerrar, y el de la tarde va después', 'err'); return; }
+  const horario = `${T[0][0]} - ${T[T.length-1][1]}`;   // resumen de los turnos, para versiones anteriores de la carta
+  [['Hoy estamos',estado],['Abierto el',estado === 'Abierto' ? fechaHoy() : ''],['Turnos',T.map(t => t.join('-')).join(', ')],['Horario',horario],['Aviso',aviso]].forEach(([n,v]) => { const r = ajuste(n); if (r) r.d = v; else rows.unshift({cat:'Ajustes', n, d:v}); });
   await persist('Guardando').catch(() => {});
 };
 

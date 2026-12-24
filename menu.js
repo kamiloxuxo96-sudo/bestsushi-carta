@@ -11,7 +11,7 @@
    Lee CLAUDE.md antes de cambiar algo.
    ===================================================================== */
 const WA_NUMBER = '56937415423';
-const HOURS = {days:[2,3,4,5,6,0], open:'17:00', close:'22:30'}; // martes(2) a domingo(0)
+const HOURS = {days:[2,3,4,5,6,0], turnos:[['12:30','14:30'],['17:00','22:30']], open:'12:30', close:'22:30'}; // martes(2) a domingo(0); turnos = [abre, cierra]
 // Destacados de arriba: [id del producto, foto, etiqueta, título opcional 'negrita|delgada']. El primero es el Roll del mes.
 const FEATURED = [['sd1','destacado-sushidog','Roll del mes','Sushi|dog'],['e5','destacado-tropical-roll','Especial'],['sb1','destacado-sushi-burger','Sushi burger'],['e10','destacado-flamed-salmon','Flambeado']];
 const IMG = 'fotos/';   // carpeta de fotos (no cambiar)
