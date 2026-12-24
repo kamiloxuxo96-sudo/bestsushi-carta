@@ -40,13 +40,17 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dsum b{margin-right:auto;font-size:15px;color:var(--ok)}.dsum b.hay{color:#B42318}
 .dsum button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px;color:var(--blue-ink)}
 .dbox{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.drow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 14px;border:0;border-top:1px solid var(--line);background:#fff;text-align:left;font-size:15px;font-weight:700;color:var(--ink)}
-.drow:first-child{border-top:0}.drow span{flex:1;min-width:0}
-.drow em{font-style:normal;font-size:12.5px;font-weight:800;color:var(--ok)}
-.drow i{flex:none;width:46px;height:28px;border-radius:999px;background:#16A34A;position:relative;transition:background-color 180ms ease}
-.drow i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translateX(18px);transition:transform 200ms ease}
-.drow[aria-checked="false"]{background:#FEF3F2}.drow[aria-checked="false"] span{color:#8E1F16}.drow[aria-checked="false"] em{color:#B42318}
-.drow[aria-checked="false"] i{background:#CBD5E6}.drow[aria-checked="false"] i::after{transform:none}
+.drow{display:flex;align-items:stretch;border-top:1px solid var(--line)}.drow:first-child{border-top:0}
+.drow button{border:0;background:transparent;color:var(--ink)}
+.ded{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:9px 0 9px 11px;text-align:left}
+.ded .thumb{width:46px;height:46px;border-radius:11px;flex:none}.ded .koi{width:28px;height:20px}
+.ded .t{min-width:0;font-size:14.5px;font-weight:700;line-height:1.25}.ded small{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--muted)}.ded u{color:var(--blue);text-underline-offset:2px}
+.dsw{flex:none;display:flex;align-items:center;gap:8px;padding:0 12px}
+.dsw em{font-style:normal;font-size:12.5px;font-weight:800;color:var(--ok)}
+.dsw i{flex:none;width:46px;height:28px;border-radius:999px;background:#16A34A;position:relative;transition:background-color 180ms ease}
+.dsw i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:translateX(18px);transition:transform 200ms ease}
+.drow.no{background:#FEF3F2}.drow.no .t{color:#8E1F16}.drow.no .thumb{filter:grayscale(1);opacity:.6}
+.dsw[aria-checked="false"] em{color:#B42318}.dsw[aria-checked="false"] i{background:#CBD5E6}.dsw[aria-checked="false"] i::after{transform:none}
 .ofver{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:var(--paper)}
 .ofver small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
 .ofver .pill{display:inline-block;margin:8px 0 4px;padding:10px 16px;border-radius:999px;background:#F4B63F;color:#3A2600;font-weight:800;font-size:14px}
@@ -260,7 +264,7 @@ main{padding:14px 0 120px}
     </section>
     <!-- disponible: hay / agotado con un toque -->
     <section id="tab-disp" hidden>
-      <p class="pd-help" style="margin-top:0">Toca un producto cuando se acabe. En la carta sale "Agotado hoy" y nadie lo puede pedir.</p>
+      <p class="pd-help" style="margin-top:0">Apaga el botón cuando algo se acabe: en la carta sale "Agotado hoy" y nadie lo puede pedir. Toca el producto para cambiar precio, foto o contenido.</p>
       <div class="dsum" id="dSum"></div>
       <input class="search" id="dq" type="search" placeholder="Buscar…" aria-label="Buscar en disponibles">
       <div id="dList"></div>
@@ -293,7 +297,7 @@ main{padding:14px 0 120px}
         </div>
         <div class="fld"><label>Días</label><div class="chips" id="ofDias"></div><small>Si no marcas ninguno, vale todos los días.</small></div>
         <button type="button" class="tg press" id="ofMio" aria-pressed="false"><i></i>Escribir mi propio aviso</button>
-        <div class="fld" id="ofTxtF" hidden><label for="ofTxt">Texto del aviso</label><input id="ofTxt" maxlength="80" placeholder="Ej: Martes de handrolls: 10% menos"></div>
+        <div class="fld" id="ofTxtF" hidden><label for="ofTxt">Texto del aviso</label><input id="ofTxt" maxlength="80" placeholder="Ej: Martes de handrolls: 10% de descuento"></div>
         <div class="ofver" id="ofVer" aria-live="polite"></div>
         <div class="row-btns"><button class="btn btn-blue press" type="button" id="saveOf">Guardar oferta</button></div>
       </div>
@@ -495,10 +499,16 @@ function drawDisp(){
   const list = all.filter(r => (!q || norm(r.n).includes(q) || norm(r.cat).includes(q)) && (!soloAg || yes(r.ag))).map((r,i) => [r,i]).sort((a,b) => pos(a[0].cat) - pos(b[0].cat) || a[1] - b[1]).map(x => x[0]);
   let html = '', last = null;
   list.forEach(r => { if (r.cat !== last) { if (last !== null) html += '</div>'; last = r.cat; html += `<div class="cat"><span>${esc(r.cat || 'Sin categoría')}</span></div><div class="dbox">`; }
-    html += `<button type="button" class="drow press" data-d="${esc(r.id)}" role="switch" aria-checked="${!yes(r.ag)}"><span>${esc(r.n)}</span><em>${yes(r.ag) ? 'Agotado' : 'Hay'}</em><i></i></button>`; });
+    const ph = photoOf(r);
+    html += `<div class="drow ${yes(r.ag) ? 'no' : ''}"><button type="button" class="ded press" data-ed="${esc(r.id)}" aria-label="Editar ${esc(r.n)}"><span class="thumb" style="${ph ? `background-image:url('${esc(ph)}')` : ''}">${ph ? '' : '<span class="koi"></span>'}</span><span class="t">${esc(r.n)}<small>${fmt(r.p)} · <u>Editar</u></small></span></button>
+      <button type="button" class="dsw press" data-d="${esc(r.id)}" role="switch" aria-checked="${!yes(r.ag)}" aria-label="${esc(r.n)}"><em>${yes(r.ag) ? 'Agotado' : 'Hay'}</em><i></i></button></div>`; });
   $('#dList').innerHTML = list.length ? html + '</div>' : '<div class="empty">No hay productos con ese nombre.</div>';
 }
 $('#dq').oninput = drawDisp;
+// abre el producto en Productos, listo para editar
+function editarDe(id){ const r = rows.find(x => String(x.id) === id); if (!r) return; $('#q').value = ''; openId = id; openDraft(r); render(); document.querySelector('.tabs [data-tab="prod"]').click();
+  requestAnimationFrame(() => { const c = [...document.querySelectorAll('#list .card')].find(x => x.dataset.id === id); if (c) scrollTo({top: c.getBoundingClientRect().top + scrollY - document.querySelector('.top').offsetHeight - 10}); }); }
+$('#dList').addEventListener('click', e => { const b = e.target.closest('[data-ed]'); if (b) editarDe(b.dataset.ed); });
 $('#dList').addEventListener('click', async e => { const b = e.target.closest('[data-d]'); if (!b) return; const r = rows.find(x => String(x.id) === b.dataset.d), v = yes(r.ag) ? 'NO' : 'SI';
   r.ag = v; drawDisp(); render(); await persist(v === 'SI' ? 'Marcando agotado' : 'Marcando que hay').catch(() => { r.ag = v === 'SI' ? 'NO' : 'SI'; drawDisp(); render(); }); });
 $('#dSum').addEventListener('click', async e => {
@@ -646,7 +656,7 @@ const DIAL = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábad
 function leeOf(){ const pct = Math.min(99, parseInt($('#ofPct').value.replace(/[^0-9]/g,''), 10) || 0), cat = $('#ofCat').value, dias = [...document.querySelectorAll('#ofDias [aria-pressed="true"]')].map(b => +b.dataset.dia);
   const orden = [1,2,3,4,5,6,0].filter(k => dias.includes(k)).map(k => DIAL[k]), todos = !dias.length || dias.length === 7;
   const cuando = todos ? '' : orden.length > 1 ? orden.slice(0,-1).join(', ') + ' y ' + orden[orden.length-1].toLowerCase() : orden[0];
-  const auto = pct ? `${cuando ? cuando + ': ' : ''}${pct}% menos en ${cat ? cat.toLowerCase() : 'toda la carta'}` : '';
+  const auto = pct ? `${cuando ? cuando + ': ' : ''}${pct}% de descuento en ${cat ? cat.toLowerCase() : 'toda la carta'}` : '';
   return {on: puesto('#ofOn'), pct, cat, dias, todos, cuando, auto, mio: puesto('#ofMio'), txt: puesto('#ofMio') ? $('#ofTxt').value.trim().slice(0,80) : auto.slice(0,80)}; }
 function verOf(){ const o = leeOf(), box = $('#ofVer'); $('#ofTxtF').hidden = !o.mio;
   if (!o.pct) { box.innerHTML = '<small>Pon el % de descuento para ver cómo queda.</small>'; return; }

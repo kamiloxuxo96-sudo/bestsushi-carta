@@ -527,7 +527,7 @@ footer .redes .sq{color:var(--blue-ink);background:#fff;border-color:var(--line,
 /* ---------- OFERTA DEL DÍA ---------- */
 .ofer{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:39;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);background:#FFB703;color:#3A2400;border-radius:999px;padding:9px 8px 9px 14px;font-weight:800;font-size:13.5px;box-shadow:0 10px 24px rgba(0,0,0,.35);transition:bottom 380ms var(--ease-drawer)}
 .ofer[hidden]{display:none}
-.ofer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ofer span{min-width:0;line-height:1.25;text-wrap:balance}
 .ofer button{border:0;background:rgba(0,0,0,.12);border-radius:50%;width:24px;height:24px;font-size:12px;flex-shrink:0;color:inherit}
 .cart-on .ofer{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 s.was{opacity:.6;font-weight:600;margin-right:6px;font-size:.85em}
