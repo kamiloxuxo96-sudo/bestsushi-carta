@@ -674,13 +674,15 @@ const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,''
 const isYes = v => /^(si|x|true|verdadero|1|ok|✓|✔)/.test(norm(v));
 const isNo = v => /^(no|false|falso|0)$/.test(norm(v));
 const toNum = v => typeof v === 'number' ? Math.round(v) : (parseInt(String(v ?? '').replace(/[^0-9]/g,''), 10) || 0);
-const SETTINGS = {estado:'', abiertoEl:'', turnos:null, aviso:'', deliv:null, oferta:null, video:''};
+const SETTINGS = {estado:'', abiertoEl:'', turnos:null, dias:null, fechas:{}, aviso:'', deliv:null, oferta:null, video:''};
 function applySettings(r){   // filas con Categoría "Ajustes"
   const key = norm(r.n), val = String(r.d ?? '').trim();
   if (key.startsWith('hoy') || key.startsWith('estado')) { const v = norm(val); SETTINGS.estado = v.startsWith('abiert') ? 'abierto' : v.startsWith('cerrad') ? 'cerrado' : ''; }
   else if (key.startsWith('horario')) { const t = val.match(/(\d{1,2})(?:[:.h](\d{2}))?\D+(\d{1,2})(?:[:.h](\d{2}))?/);
     if (t) { const f = (h,mm) => String(+h).padStart(2,'0') + ':' + (mm || '00'); HOURS.open = f(t[1],t[2]); HOURS.close = f(t[3],t[4]); } }
   else if (key.startsWith('turnos')) { const t = (val.match(/\d{2}:\d{2}-\d{2}:\d{2}/g) || []).map(x => x.split('-')); if (t.length) SETTINGS.turnos = t; }   // "12:30-14:30, 17:00-22:30"
+  else if (key.startsWith('dias')) SETTINGS.dias = (val.match(/[0-6]/g) || []).map(Number);   // días fijos: "2,3,4,5,6,0"
+  else if (key.startsWith('fechas')) { try { const o = JSON.parse(val); if (o && typeof o === 'object') SETTINGS.fechas = o; } catch(e) {} }   // calendario: {"2026-12-25":"c"} c = cerrado, a = abierto
   else if (key.startsWith('abierto el')) SETTINGS.abiertoEl = val;
   else if (key.startsWith('aviso')) SETTINGS.aviso = val;
   else if (key.startsWith('delivery')) { try { const o = JSON.parse(val); if (o && typeof o === 'object') SETTINGS.deliv = o; } catch(e) {} }
@@ -781,15 +783,19 @@ function estadoAhora(now){
   const min = h => { const [a,b] = h.split(':').map(Number); return a*60 + b; }, d = now.getDay(), m = now.getHours()*60 + now.getMinutes();
   const T = SETTINGS.turnos || HOURS.turnos || [[HOURS.open, HOURS.close]];
   if (SETTINGS.estado === 'cerrado') return {open:false, txt:'Cerrado por hoy'};
-  const hoy = HOURS.days.includes(d), t = hoy && T.find(([a,b]) => m >= min(a) && m < min(b));
+  const hoy = atiende(now), t = hoy && T.find(([a,b]) => m >= min(a) && m < min(b));
   if (t) return {open:true, txt:`Abierto · hasta las ${t[1]}`};
   if (SETTINGS.estado === 'abierto' && SETTINGS.abiertoEl === fechaDe(now) && (!hoy || m < min(T[T.length-1][1]))) return {open:true, txt:'Abierto ahora'};   // a mano: vale ese día, hasta el último cierre
   const sig = hoy && T.find(([a]) => m < min(a));
   if (sig) return {open:false, txt: sig === T[0] ? `Cerrado · abre hoy ${sig[0]}` : `Cerrado · abre a las ${sig[0]}`};
-  let k = 1; while (k < 7 && !HOURS.days.includes((d + k) % 7)) k++;
-  return {open:false, txt:`Cerrado · abre ${k === 1 ? 'mañana' : 'el ' + ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][(d + k) % 7]} ${T[0][0]}`};
+  const dia = k => new Date(now.getFullYear(), now.getMonth(), now.getDate() + k); let k = 1; while (k < 90 && !atiende(dia(k))) k++;
+  if (k === 90) return {open:false, txt:'Cerrado por ahora'};
+  const x = dia(k), cual = k === 1 ? 'mañana' : k < 7 ? 'el ' + ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][x.getDay()] : `el ${x.getDate()} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][x.getMonth()]}`;
+  return {open:false, txt:`Cerrado · abre ${cual} ${T[0][0]}`};
 }
 const fechaDe = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+/* ¿se atiende ese día? manda el calendario del panel; si no dice nada, los días fijos */
+const atiende = f => { const x = SETTINGS.fechas[fechaDe(f)]; return x === 'c' ? false : x === 'a' ? true : (SETTINGS.dias || HOURS.days).includes(f.getDay()); };
 function pintaEstado(){
   const e = estadoAhora(new Date());
   [['#status','#statusTxt'],['#iniStatus','#iniStatusTxt']].forEach(([c,t]) => { $(c).classList.toggle('closed', !e.open); if ($(t).textContent !== e.txt) $(t).textContent = e.txt; });
@@ -798,7 +804,7 @@ function pintaEstado(){
 }
 /* cartel "Cerrado": sale una vez por visita, después de la pantalla de inicio, y se va solo cuando abren */
 let cerradoAhora = null, letreroVisto = false; try { letreroVisto = !!sessionStorage.getItem('bs-cerrado'); } catch(e) {}
-const cuandoAbre = txt => txt.includes('·') ? txt.split('·')[1].trim().replace(/^abre/, 'Abrimos') : 'Hoy no atendemos';
+const cuandoAbre = txt => txt.includes('·') ? txt.split('·')[1].trim().replace(/^abre/, 'Abrimos') : txt === 'Cerrado por ahora' ? 'Pronto volvemos a atender' : 'Hoy no atendemos';
 function muestraLetrero(txt){
   $('#letCuando').textContent = cuandoAbre(txt);
   if (letreroVisto || document.documentElement.classList.contains('intro-on') || document.querySelector('.sheet.on')) return;

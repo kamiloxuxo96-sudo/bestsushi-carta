@@ -160,6 +160,20 @@ main{padding:14px 0 120px}
 .icon{width:38px;height:38px;border-radius:10px;border:0;background:#FEE4E2;color:#B42318;font-size:16px;font-weight:800;flex-shrink:0;display:grid;place-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 6px 6px 12px;font-weight:700;font-size:13.5px}
+#hDias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#hDias .chip{justify-content:center;padding:11px 0;font-weight:800;font-size:clamp(11px,3.4vw,13px)}main{overflow-x:clip}#hDias .chip[aria-pressed="true"]{background:#16A34A;border-color:#16A34A;color:#fff}
+.cal{border:1.5px solid var(--line);border-radius:16px;padding:10px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.cal-h b{font-size:15px}.cal-h b::first-letter{text-transform:uppercase}
+.cal-h button{width:42px;height:42px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:20px;font-weight:800;color:var(--blue-ink)}.cal-h button:disabled{opacity:.3}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal-g span{font-size:11.5px;font-weight:800;color:var(--muted);padding:4px 0}
+.cal-g button{position:relative;height:42px;padding:0;border:1.5px solid transparent;border-radius:11px;background:#F1F3F8;color:#8A94A8;font-size:15px;font-weight:700;text-decoration:line-through}
+.cal-g button.ab{background:#DCF5E4;color:#0F6B33;text-decoration:none}
+.cal-g button.esp{border-color:#D9362A;background:#FDE4E1;color:#B42318}.cal-g button.esp.ab{border-color:#16A34A;background:#16A34A;color:#fff}
+.cal-g button.hoy::after{content:'';position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
+.cal-g button:disabled{opacity:.35}
+.cal-l{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px;font-weight:600;color:var(--muted)}.cal-l span{display:inline-flex;align-items:center;gap:6px}
+.cal-l i{width:14px;height:14px;border-radius:5px;background:#E3E7F0}.cal-l i.ab{background:#BDEBCB}.cal-l i.esp{background:#FDE4E1;border:1.5px solid #D9362A}
+.cal-r{margin:10px 0 0;font-size:13.5px;line-height:1.5}
 #ofDias .chip{padding:7px 12px}
 #ofDias .chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .chip button{border:0;background:#EEF2F8;color:var(--muted);width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;padding:0;display:grid;place-items:center}
@@ -273,7 +287,7 @@ main{padding:14px 0 120px}
     <section id="tab-hoy" hidden>
       <div class="panel">
         <h2>¿Cómo estamos hoy?</h2>
-        <p class="h">En Automático la carta se abre y se cierra sola con estos turnos, de martes a domingo.</p>
+        <p class="h">En Automático la carta se abre y se cierra sola con estos turnos, los días que atienden.</p>
         <div class="seg" id="estado"><button type="button" data-v="Automático">Automático</button><button type="button" data-v="Abierto">Abierto</button><button type="button" data-v="Cerrado">Cerrado</button></div>
         <p class="h" style="margin:8px 0 0"><b>Abierto</b> vale solo por hoy, hasta la hora de cierre, y después vuelve a Automático. <b>Cerrado</b> queda así hasta que lo cambies.</p>
         <div class="hours" style="margin-top:6px">
@@ -287,6 +301,16 @@ main{padding:14px 0 120px}
         <p class="h" style="margin:0 0 6px">Si un turno no se trabaja, deja sus dos horas vacías.</p>
         <div class="fld"><label for="aviso">Aviso para los clientes</label><textarea id="aviso" rows="2" placeholder="Ej: Hoy abrimos a las 18:00"></textarea><small>Sale arriba de la carta. Déjalo vacío para no mostrar nada.</small></div>
         <div class="row-btns"><button class="btn btn-blue press" type="button" id="saveHoy">Guardar</button></div>
+      </div>
+      <div class="panel" style="margin-top:12px">
+        <h2>Días que atendemos</h2>
+        <div class="fld" style="margin-top:8px"><label>Todas las semanas</label><div class="chips" id="hDias"></div></div>
+        <div class="fld"><label>Calendario</label><small style="margin:0 0 8px">Toca un día para cambiarlo solo esa vez: un feriado, vacaciones o un lunes que sí abren.</small>
+          <div class="cal"><div class="cal-h"><button type="button" class="press" id="cPrev" aria-label="Mes anterior">‹</button><b id="cMes"></b><button type="button" class="press" id="cNext" aria-label="Mes siguiente">›</button></div><div class="cal-g" id="cDias"></div></div>
+          <div class="cal-l"><span><i class="ab"></i>Atendemos</span><span><i></i>No atendemos</span><span><i class="esp"></i>Cambiado a mano</span></div>
+        </div>
+        <p class="cal-r" id="cRes" aria-live="polite"></p>
+        <div class="row-btns"><button class="btn btn-blue press" type="button" id="saveDias">Guardar días</button></div>
       </div>
       <div class="panel" style="margin-top:12px">
         <h2>Oferta del día</h2>
@@ -633,8 +657,34 @@ function fillHoy(){
   const uno = T.length === 1 && T[0][0] >= '16:00' ? [['',''], T[0]] : T;   // un solo turno de tarde va en la fila de tarde
   [['#hOpen','#hClose'],['#hOpen2','#hClose2']].forEach(([a1,b1],k) => { const t = uno[k] || ['','']; $(a1).value = t[0]; $(b1).value = t[1]; });
   $('#aviso').value = a ? (a.d || '') : '';
+  leeDias();
   fillExtrasHoy();
 }
+/* días que se atiende: los fijos de la semana y el calendario con los cambios de una sola vez */
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+let dSem = [], dFec = {}, cMes = null; const ymdG = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function leeDias(){ const r = ajuste('Días'); dSem = r ? (String(r.d || '').match(/[0-6]/g) || []).map(Number) : [...((typeof HOURS !== 'undefined' && HOURS.days) || [])];
+  dFec = parseJSON(String((ajuste('Fechas') || {}).d || '{}'), {}) || {}; const h = new Date(); cMes = new Date(h.getFullYear(), h.getMonth(), 1); drawDias(); }
+const abreEl = d => { const x = dFec[ymdG(d)]; return x ? x === 'a' : dSem.includes(d.getDay()); };
+function drawDias(){
+  $('#hDias').innerHTML = [1,2,3,4,5,6,0].map(k => `<button type="button" class="chip press" data-hd="${k}" aria-pressed="${dSem.includes(k)}">${DIAS[k]}</button>`).join('');
+  const h = new Date(), hoy = ymdG(h), y = cMes.getFullYear(), m = cMes.getMonth(), n = new Date(y, m + 1, 0).getDate(), hueco = (new Date(y, m, 1).getDay() + 6) % 7;
+  $('#cMes').textContent = `${MESES[m]} ${y}`; $('#cPrev').disabled = y === h.getFullYear() && m === h.getMonth();
+  $('#cDias').innerHTML = ['L','M','M','J','V','S','D'].map(x => `<span>${x}</span>`).join('') + '<span></span>'.repeat(hueco) + Array.from({length:n}, (_, i) => { const d = new Date(y, m, i + 1), f = ymdG(d), ab = abreEl(d);
+    return `<button type="button" data-f="${f}" class="${ab ? 'ab' : ''} ${dFec[f] ? 'esp' : ''} ${f === hoy ? 'hoy' : ''}" ${f < hoy ? 'disabled' : ''} aria-label="${i + 1} de ${MESES[m]}: ${ab ? 'atendemos' : 'no atendemos'}">${i + 1}</button>`; }).join('');
+  const esp = Object.keys(dFec).filter(f => f >= hoy).sort(), txt = v => esp.filter(f => dFec[f] === v).map(f => `${DIAS[new Date(f + 'T12:00').getDay()].toLowerCase()} ${+f.slice(8)} de ${MESES[+f.slice(5,7) - 1]}`).join(', ');
+  $('#cRes').innerHTML = esp.length ? [['c','No atienden'],['a','Sí atienden']].filter(([v]) => txt(v)).map(([v,t]) => `<b>${t}:</b> ${txt(v)}`).join('<br>') : 'Sin cambios especiales: se atiende los días fijos.';
+}
+$('#hDias').onclick = e => { const b = e.target.closest('[data-hd]'); if (!b) return; const k = +b.dataset.hd; dSem = dSem.includes(k) ? dSem.filter(x => x !== k) : [...dSem, k];
+  Object.keys(dFec).forEach(f => { if ((dFec[f] === 'a') === dSem.includes(new Date(f + 'T12:00').getDay())) delete dFec[f]; }); drawDias(); };   // un cambio que ya coincide con lo fijo sobra
+$('#cDias').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; if (dFec[f]) delete dFec[f]; else dFec[f] = abreEl(new Date(f + 'T12:00')) ? 'c' : 'a'; drawDias(); };
+$('#cPrev').onclick = () => { cMes = new Date(cMes.getFullYear(), cMes.getMonth() - 1, 1); drawDias(); };
+$('#cNext').onclick = () => { cMes = new Date(cMes.getFullYear(), cMes.getMonth() + 1, 1); drawDias(); };
+$('#saveDias').onclick = async () => {
+  if (!dSem.length && !confirm('No marcaste ningún día de la semana. La carta va a salir siempre cerrada. ¿Guardar igual?')) return;
+  const hoy = ymdG(new Date()), v = {}; Object.keys(dFec).sort().forEach(f => { if (f >= hoy) v[f] = dFec[f]; }); dFec = v;
+  setAjuste('Días', dSem.join(',')); setAjuste('Fechas', JSON.stringify(v)); await persist('Guardando días').catch(() => {});
+};
 /* oferta, delivery y video: filas de Ajustes con JSON / link */
 const DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 function setAjuste(n, v){ const r = ajuste(n); if (r) r.d = v; else rows.unshift({cat:'Ajustes', n, d:v}); }
